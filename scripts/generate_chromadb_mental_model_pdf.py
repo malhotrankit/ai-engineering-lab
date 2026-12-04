@@ -9,7 +9,7 @@ import re
 from pathlib import Path
 
 from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_LEFT
+from reportlab.lib.enums import TA_LEFT
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import mm
@@ -183,7 +183,13 @@ class Diagram(Flowable):
         w = self.width
         box_w = (w - 70) / 5
         y1 = self.height - 78
-        labels = ["Raw content", "Chunks + metadata", "Embedding model", "Chroma collection", "Vector index"]
+        labels = [
+            "Raw content",
+            "Chunks + metadata",
+            "Embedding model",
+            "Chroma collection",
+            "Vector index",
+        ]
         fills = [BLUE_LIGHT, BLUE_LIGHT, GOLD_LIGHT, TEAL_LIGHT, TEAL_LIGHT]
         for i, (label, fill) in enumerate(zip(labels, fills)):
             x = 10 + i * (box_w + 12)
@@ -196,7 +202,12 @@ class Diagram(Flowable):
 
         query_w = (w - 58) / 4
         y2 = 38
-        labels2 = ["User query", "Trusted filters", "Nearest candidates", "RAG application"]
+        labels2 = [
+            "User query",
+            "Trusted filters",
+            "Nearest candidates",
+            "RAG application",
+        ]
         fills2 = [CORAL_LIGHT, GOLD_LIGHT, TEAL_LIGHT, BLUE_LIGHT]
         for i, (label, fill) in enumerate(zip(labels2, fills2)):
             x = 10 + i * (query_w + 12)
@@ -205,7 +216,9 @@ class Diagram(Flowable):
                 self._arrow(x + query_w, y2 + 19.5, x + query_w + 12, y2 + 19.5)
         self.canv.setFillColor(MUTED)
         self.canv.setFont("Helvetica-Bold", 7)
-        self.canv.drawString(12, y2 + 47, "RETRIEVAL: search the map and return candidates")
+        self.canv.drawString(
+            12, y2 + 47, "RETRIEVAL: search the map and return candidates"
+        )
 
     def _draw_collection(self) -> None:
         self._diagram_frame("A collection is storage + configuration + search index")
@@ -223,9 +236,19 @@ class Diagram(Flowable):
         left_x = outer_x + 10
         card_w = outer_w * 0.54
         card_h = (outer_h - 48) / 2
-        for idx, (rid, fill) in enumerate((("report-2026-q2-p4", BLUE_LIGHT), ("report-2026-q2-p5", CORAL_LIGHT))):
+        for idx, (rid, fill) in enumerate(
+            (("report-2026-q2-p4", BLUE_LIGHT), ("report-2026-q2-p5", CORAL_LIGHT))
+        ):
             y = outer_y + 12 + idx * (card_h + 8)
-            self._box(left_x, y, card_w, card_h, f"ID: {rid}\nDocument + metadata + embedding", fill=fill, size=7.2)
+            self._box(
+                left_x,
+                y,
+                card_w,
+                card_h,
+                f"ID: {rid}\nDocument + metadata + embedding",
+                fill=fill,
+                size=7.2,
+            )
 
         right_x = left_x + card_w + 14
         right_w = outer_w - card_w - 34
@@ -237,7 +260,15 @@ class Diagram(Flowable):
         box_h = (outer_h - 48) / 3
         for idx, (label, fill) in enumerate(labels):
             y = outer_y + 12 + idx * (box_h + 4)
-            self._box(right_x, y, right_w, box_h, label.replace("\n", " "), fill=fill, size=7.1)
+            self._box(
+                right_x,
+                y,
+                right_w,
+                box_h,
+                label.replace("\n", " "),
+                fill=fill,
+                size=7.1,
+            )
 
     def _draw_ingestion(self) -> None:
         self._diagram_frame("Two ingestion lanes reach the same collection")
@@ -248,7 +279,10 @@ class Diagram(Flowable):
             ["Document", "Collection embedding function", "Embedding", "Store + index"],
             ["Document", "Application embedding model", "Embedding", "Store + index"],
         ]
-        fills = [[BLUE_LIGHT, GOLD_LIGHT, TEAL_LIGHT, GREEN_LIGHT], [BLUE_LIGHT, CORAL_LIGHT, TEAL_LIGHT, GREEN_LIGHT]]
+        fills = [
+            [BLUE_LIGHT, GOLD_LIGHT, TEAL_LIGHT, GREEN_LIGHT],
+            [BLUE_LIGHT, CORAL_LIGHT, TEAL_LIGHT, GREEN_LIGHT],
+        ]
         for row, y in enumerate(lane_y):
             self.canv.setFillColor(MUTED)
             self.canv.setFont("Helvetica-Bold", 7)
@@ -271,13 +305,35 @@ class Diagram(Flowable):
             ("Words: where_document", CORAL_LIGHT),
             ("Quantity: n_results", GREEN_LIGHT),
         ]
-        y_positions = [self.height - 72, self.height - 113, self.height - 154, self.height - 195]
+        y_positions = [
+            self.height - 72,
+            self.height - 113,
+            self.height - 154,
+            self.height - 195,
+        ]
         for (label, fill), y in zip(items, y_positions):
             self._box(x, y, input_w, 30, label, fill=fill, size=7.3)
             self._arrow(x + input_w, y + 15, w * 0.50, self.height / 2 - 4)
-        self._box(w * 0.50, self.height / 2 - 37, w * 0.20, 66, "Eligible vector candidates", fill=TEAL_LIGHT, stroke=TEAL)
+        self._box(
+            w * 0.50,
+            self.height / 2 - 37,
+            w * 0.20,
+            66,
+            "Eligible vector candidates",
+            fill=TEAL_LIGHT,
+            stroke=TEAL,
+        )
         self._arrow(w * 0.70, self.height / 2 - 4, w * 0.75, self.height / 2 - 4)
-        self._box(w * 0.75, self.height / 2 - 50, w * 0.22, 92, "Ranked results\n1. nearest\n2. next\n3. next", fill=WHITE, stroke=BLUE, size=8)
+        self._box(
+            w * 0.75,
+            self.height / 2 - 50,
+            w * 0.22,
+            92,
+            "Ranked results\n1. nearest\n2. next\n3. next",
+            fill=WHITE,
+            stroke=BLUE,
+            size=8,
+        )
 
     def _draw_filters(self) -> None:
         self._diagram_frame("Filters decide eligibility; similarity ranks survivors")
@@ -285,17 +341,45 @@ class Diagram(Flowable):
         y = self.height / 2 - 18
         self._box(12, y, w * 0.20, 55, "All records\n12 candidates", fill=BLUE_LIGHT)
         self._arrow(12 + w * 0.20, y + 28, w * 0.28, y + 28)
-        self._box(w * 0.28, y, w * 0.20, 55, "where\ncompany = Acme\n7 remain", fill=GOLD_LIGHT)
+        self._box(
+            w * 0.28,
+            y,
+            w * 0.20,
+            55,
+            "where\ncompany = Acme\n7 remain",
+            fill=GOLD_LIGHT,
+        )
         self._arrow(w * 0.48, y + 28, w * 0.56, y + 28)
-        self._box(w * 0.56, y, w * 0.20, 55, "where_document\ncontains guidance\n3 remain", fill=CORAL_LIGHT)
+        self._box(
+            w * 0.56,
+            y,
+            w * 0.20,
+            55,
+            "where_document\ncontains guidance\n3 remain",
+            fill=CORAL_LIGHT,
+        )
         self._arrow(w * 0.76, y + 28, w * 0.82, y + 28)
-        self._box(w * 0.82, y, w * 0.16, 55, "Vector rank\nTop 2", fill=TEAL_LIGHT, stroke=TEAL)
+        self._box(
+            w * 0.82,
+            y,
+            w * 0.16,
+            55,
+            "Vector rank\nTop 2",
+            fill=TEAL_LIGHT,
+            stroke=TEAL,
+        )
         self.canv.setFillColor(MUTED)
         self.canv.setFont("Helvetica", 7)
-        self.canv.drawCentredString(w / 2, 20, "Filters may reduce the search space, but they do not create semantic similarity.")
+        self.canv.drawCentredString(
+            w / 2,
+            20,
+            "Filters may reduce the search space, but they do not create semantic similarity.",
+        )
 
     def _draw_distance_map(self) -> None:
-        self._diagram_frame("Embedding space: nearby points represent model-learned similarity")
+        self._diagram_frame(
+            "Embedding space: nearby points represent model-learned similarity"
+        )
         c = self.canv
         w, h = self.width, self.height
         c.setStrokeColor(LINE)
@@ -323,7 +407,11 @@ class Diagram(Flowable):
         c.setDash()
         c.setFillColor(MUTED)
         c.setFont("Helvetica", 7)
-        c.drawString(20, 16, "The model draws this map. The metric supplies the ruler. Distance is not confidence.")
+        c.drawString(
+            20,
+            16,
+            "The model draws this map. The metric supplies the ruler. Distance is not confidence.",
+        )
 
     def _draw_hnsw(self) -> None:
         self._diagram_frame("HNSW: highways above, local streets below")
@@ -332,7 +420,12 @@ class Diagram(Flowable):
         layers = [
             (h - 68, [0.18, 0.52, 0.84], "Layer 2 - sparse highways", CORAL),
             (h - 128, [0.11, 0.29, 0.52, 0.70, 0.90], "Layer 1 - regional roads", GOLD),
-            (h - 194, [0.07, 0.17, 0.28, 0.39, 0.52, 0.63, 0.75, 0.86, 0.95], "Layer 0 - all vectors", TEAL),
+            (
+                h - 194,
+                [0.07, 0.17, 0.28, 0.39, 0.52, 0.63, 0.75, 0.86, 0.95],
+                "Layer 0 - all vectors",
+                TEAL,
+            ),
         ]
         for y, xs, label, color in layers:
             c.setFillColor(MUTED)
@@ -342,7 +435,9 @@ class Diagram(Flowable):
             for frac in xs:
                 x = w * frac
                 coords.append((x, y))
-            c.setStrokeColor(colors.Color(color.red, color.green, color.blue, alpha=0.65))
+            c.setStrokeColor(
+                colors.Color(color.red, color.green, color.blue, alpha=0.65)
+            )
             c.setLineWidth(1.2)
             for (x1, y1), (x2, y2) in zip(coords, coords[1:]):
                 c.line(x1, y1, x2, y2)
@@ -358,7 +453,9 @@ class Diagram(Flowable):
         c.setDash()
 
     def _draw_lifecycle(self) -> None:
-        self._diagram_frame("Index lifecycle: construction is occasional; search is repeated")
+        self._diagram_frame(
+            "Index lifecycle: construction is occasional; search is repeated"
+        )
         w, h = self.width, self.height
         y = h / 2 - 8
         stages = [
@@ -375,21 +472,62 @@ class Diagram(Flowable):
                 self._arrow(x + box_w, y + 30, x + box_w + 16, y + 30)
         self.canv.setFillColor(MUTED)
         self.canv.setFont("Helvetica", 7)
-        self.canv.drawString(13, 17, "Re-evaluate after material changes; do not run an exact baseline for every user request.")
+        self.canv.drawString(
+            13,
+            17,
+            "Re-evaluate after material changes; do not run an exact baseline for every user request.",
+        )
 
     def _draw_diagnosis(self) -> None:
         self._diagram_frame("Bad result diagnosis: isolate the failing layer")
         w, h = self.width, self.height
-        self._box(w * 0.33, h - 70, w * 0.34, 34, "Surprising ANN result", fill=CORAL_LIGHT, stroke=CORAL)
+        self._box(
+            w * 0.33,
+            h - 70,
+            w * 0.34,
+            34,
+            "Surprising ANN result",
+            fill=CORAL_LIGHT,
+            stroke=CORAL,
+        )
         self._arrow(w * 0.50, h - 70, w * 0.50, h - 94)
-        self._box(w * 0.30, h - 128, w * 0.40, 34, "Run exact search with the same inputs", fill=BLUE_LIGHT, stroke=BLUE, size=7)
+        self._box(
+            w * 0.30,
+            h - 128,
+            w * 0.40,
+            34,
+            "Run exact search with the same inputs",
+            fill=BLUE_LIGHT,
+            stroke=BLUE,
+            size=7,
+        )
         self._arrow(w * 0.40, h - 128, w * 0.22, h - 158)
         self._arrow(w * 0.60, h - 128, w * 0.78, h - 158)
-        self._box(w * 0.06, 24, w * 0.32, 46, "Exact is better: investigate ANN recall, ef_search, graph", fill=GOLD_LIGHT, stroke=GOLD, size=6.8)
-        self._box(w * 0.62, 24, w * 0.32, 46, "Exact is also poor: investigate model, chunks, query, labels", fill=TEAL_LIGHT, stroke=TEAL, size=6.8)
+        self._box(
+            w * 0.06,
+            24,
+            w * 0.32,
+            46,
+            "Exact is better: investigate ANN recall, ef_search, graph",
+            fill=GOLD_LIGHT,
+            stroke=GOLD,
+            size=6.8,
+        )
+        self._box(
+            w * 0.62,
+            24,
+            w * 0.32,
+            46,
+            "Exact is also poor: investigate model, chunks, query, labels",
+            fill=TEAL_LIGHT,
+            stroke=TEAL,
+            size=6.8,
+        )
 
     def _draw_rag(self) -> None:
-        self._diagram_frame("Chroma supplies candidate evidence inside a larger RAG system")
+        self._diagram_frame(
+            "Chroma supplies candidate evidence inside a larger RAG system"
+        )
         w = self.width
         y = self.height / 2 - 12
         labels = [
@@ -407,7 +545,11 @@ class Diagram(Flowable):
                 self._arrow(x + box_w, y + 26, x + box_w + 12, y + 26)
         self.canv.setFillColor(CORAL)
         self.canv.setFont("Helvetica-Bold", 7)
-        self.canv.drawCentredString(w / 2, 18, "Candidate evidence is not proof. Validate access, support, and answer behavior.")
+        self.canv.drawCentredString(
+            w / 2,
+            18,
+            "Candidate evidence is not proof. Validate access, support, and answer behavior.",
+        )
 
 
 def _styles():
@@ -635,7 +777,8 @@ def _story(source: Path):
         stripped = raw.strip()
         if stripped.startswith("```"):
             if in_code:
-                story.append(XPreformatted("\n".join(code_lines), styles["code"])); code_lines = []
+                story.append(XPreformatted("\n".join(code_lines), styles["code"]))
+                code_lines = []
                 in_code = False
             else:
                 in_code = True
@@ -658,7 +801,9 @@ def _story(source: Path):
             continue
         diagram_match = re.fullmatch(r"\[\[DIAGRAM:([A-Z_]+)\]\]", stripped)
         if diagram_match:
-            story.extend([Spacer(1, 2 * mm), Diagram(diagram_match.group(1)), Spacer(1, 3 * mm)])
+            story.extend(
+                [Spacer(1, 2 * mm), Diagram(diagram_match.group(1)), Spacer(1, 3 * mm)]
+            )
             index += 1
             continue
         if stripped.startswith("> "):
@@ -671,7 +816,9 @@ def _story(source: Path):
         if stripped.startswith("|"):
             rows = []
             while index < len(lines) and lines[index].strip().startswith("|"):
-                cells = [cell.strip() for cell in lines[index].strip().strip("|").split("|")]
+                cells = [
+                    cell.strip() for cell in lines[index].strip().strip("|").split("|")
+                ]
                 if not all(re.fullmatch(r"-+", cell) for cell in cells):
                     rows.append(cells)
                 index += 1
@@ -684,7 +831,12 @@ def _story(source: Path):
             continue
         numbered = re.match(r"^(\d+)\. (.+)$", stripped)
         if numbered:
-            story.append(Paragraph(f"{numbered.group(1)}. {_inline(numbered.group(2))}", styles["number"]))
+            story.append(
+                Paragraph(
+                    f"{numbered.group(1)}. {_inline(numbered.group(2))}",
+                    styles["number"],
+                )
+            )
             index += 1
             continue
         paragraph_lines = [stripped]
@@ -693,7 +845,9 @@ def _story(source: Path):
             candidate = lines[index].strip()
             if (
                 not candidate
-                or candidate.startswith(("## ", "### ", "```", "> ", "|", "- ", "[[DIAGRAM:"))
+                or candidate.startswith(
+                    ("## ", "### ", "```", "> ", "|", "- ", "[[DIAGRAM:")
+                )
                 or re.match(r"^\d+\. ", candidate)
             ):
                 break
@@ -708,14 +862,20 @@ def _cover_page(canvas, doc) -> None:
     canvas.setFillColor(NAVY)
     canvas.rect(0, PAGE_HEIGHT - 118 * mm, PAGE_WIDTH, 118 * mm, fill=1, stroke=0)
     canvas.setFillColor(TEAL)
-    canvas.circle(PAGE_WIDTH - 14 * mm, PAGE_HEIGHT - 20 * mm, 34 * mm, fill=1, stroke=0)
+    canvas.circle(
+        PAGE_WIDTH - 14 * mm, PAGE_HEIGHT - 20 * mm, 34 * mm, fill=1, stroke=0
+    )
     canvas.setFillColor(BLUE)
-    canvas.circle(PAGE_WIDTH - 42 * mm, PAGE_HEIGHT - 94 * mm, 15 * mm, fill=1, stroke=0)
+    canvas.circle(
+        PAGE_WIDTH - 42 * mm, PAGE_HEIGHT - 94 * mm, 15 * mm, fill=1, stroke=0
+    )
     canvas.setFillColor(GOLD)
     canvas.circle(20 * mm, PAGE_HEIGHT - 108 * mm, 9 * mm, fill=1, stroke=0)
     canvas.setFillColor(MUTED)
     canvas.setFont("Helvetica", 8)
-    canvas.drawString(LEFT, 10 * mm, "Course 3 revision artifact - generated 9 August 2026")
+    canvas.drawString(
+        LEFT, 10 * mm, "Course 3 revision artifact - generated 9 August 2026"
+    )
     canvas.restoreState()
 
 
@@ -728,7 +888,9 @@ def _content_page(canvas, doc) -> None:
     canvas.line(LEFT, PAGE_HEIGHT - 11 * mm, PAGE_WIDTH - RIGHT, PAGE_HEIGHT - 11 * mm)
     canvas.setFillColor(MUTED)
     canvas.setFont("Helvetica-Bold", 7.5)
-    canvas.drawString(LEFT, PAGE_HEIGHT - 8.5 * mm, "CHROMADB - CRYSTAL-CLEAR MENTAL MODEL")
+    canvas.drawString(
+        LEFT, PAGE_HEIGHT - 8.5 * mm, "CHROMADB - CRYSTAL-CLEAR MENTAL MODEL"
+    )
     canvas.setFont("Helvetica", 7.5)
     canvas.drawRightString(PAGE_WIDTH - RIGHT, 9 * mm, f"Page {doc.page}")
     canvas.setStrokeColor(LINE)

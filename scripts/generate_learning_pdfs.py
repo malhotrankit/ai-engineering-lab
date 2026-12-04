@@ -448,7 +448,9 @@ def generate(spec: PdfSpec) -> None:
         )
         story = markdown_story(markdown, styles, usable_width)
         revision_match = re.search(r"^Version[^\n]*", markdown, re.MULTILINE)
-        revision = revision_match.group(0) if revision_match else "Updated 8 August 2026"
+        revision = (
+            revision_match.group(0) if revision_match else "Updated 8 August 2026"
+        )
         decorator = page_decorator(spec.short_title, normalize_text(revision))
         document.build(story, onFirstPage=decorator, onLaterPages=decorator)
         os.replace(temp_path, spec.output)
