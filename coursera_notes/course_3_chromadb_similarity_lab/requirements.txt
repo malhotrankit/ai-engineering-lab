@@ -1,0 +1,5 @@
+# Course-compatible isolated dependencies. Do not merge these pins into the
+# main project's requirements file.
+chromadb==1.0.12
+sentence-transformers==4.1.0
+

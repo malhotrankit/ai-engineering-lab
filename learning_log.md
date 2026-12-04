@@ -218,3 +218,227 @@ Begin the Course 3 module on vector databases and Chroma architecture.
 - Activated pre-commit and pre-push hooks and added the same scanner to GitHub Actions.
 - Added `SECURITY.md` with safe environment-variable usage and an immediate revoke/rotate procedure for suspected exposure.
 - Verified the current repository passes the scan and the scanner's detection self-test.
+
+## Course 3 manual similarity lab prepared - Date: 2026-08-08
+
+- Added `coursera_notes/course_3_similarity_search_lab.py` as an unsolved, dependency-free learner challenge.
+- Added automated checks for L2 distance, dot product, normalization, cosine similarity/distance, dimensionality errors, zero vectors, top-k validation, ranking, and normalized-vector identities.
+- Corrected two weaknesses in the source lab: negative dot product is not labeled a proper distance metric, and the optimized pairwise calculation does not depend on an already-computed matrix.
+
+### Exact next step
+
+Implement the seven TODO functions, run the lab until every check passes, and submit the code plus review-question answers for evaluation.
+
+## Course 3 manual similarity implementation verified - Date: 2026-08-08
+
+- Implemented L2 distance, dot product, L2 norm, normalization, cosine similarity/distance, and top-k cosine ranking using standard Python.
+- Passed every automated correctness and edge-case check.
+- Retrieved `software-lead` and `software-qa` in the expected order for the teaching query.
+- Completed the helper-reuse and formatting cleanup; the seven conceptual review answers remain.
+
+### Exact next step
+
+Submit the seven review answers for evaluation.
+
+## Course 3 manual similarity lab completed - Date: 2026-08-08
+
+- Completed and verified the dependency-free manual similarity-search challenge.
+- Explained when distance scores rank lower values and similarity scores rank higher values.
+- Explained magnitude sensitivity, normalization, zero-vector failure, dimensional compatibility, model-specific metrics, and the limits of similarity as evidence.
+- Recorded the answers as valid question-answer pairs in the executable lab.
+
+### Exact next step
+
+Continue Course 3 Module 1 with ChromaDB architecture, collections, and operations.
+
+## Course 3 ChromaDB filtering reading - Date: 2026-08-09
+
+- Distinguished metadata eligibility (`where`), literal document-content filtering (`where_document`), and semantic vector ranking (`query_texts` or `query_embeddings`).
+- Recorded comparison, membership, and logical operators with a realistic combined query and plain-English interpretation.
+- Added failure cases for case-sensitive text matching, metadata type consistency, missing keys with `$nin`, overly restrictive filters, destructive filtering, and trusted authorization scope.
+- Established a persistent note-writing standard based on mental models, contrasts, examples, failure cases, memory hooks, and recall checks so course notes remain useful after a long gap.
+
+### Exact next step
+
+Continue Course 3 Module 1 with ChromaDB filtering practice, then collection operations.
+
+## Course 3 ChromaDB similarity search and HNSW reading - Date: 2026-08-09
+
+- Distinguished the embedding model's geometry, the distance metric's definition of closeness, and the vector index's role in accelerating nearest-neighbor search.
+- Recorded HNSW's layered-graph mental model and separated the query-time cost of `ef_search` from construction/indexing costs and graph-memory effects.
+- Clarified that Chroma returns distances rather than calibrated relevance probabilities and that query results are nested per input query.
+- Corrected the course's deployment-general claim: current single-node Chroma uses HNSW, while distributed Chroma and Chroma Cloud use SPANN.
+- Used the `polar bear` versus `polars` example to separate embedding/data failures from ANN index misses and documented how exact-search comparison isolates ANN recall.
+
+### Exact next step
+
+Practice ChromaDB similarity search and result interpretation, then continue collection operations.
+
+## Course 3 local ChromaDB similarity lab prepared - Date: 2026-08-10
+
+- Recreated the learner-provided online grocery similarity-search lab as an unsolved local exercise with the same SentenceTransformer model and cosine-distance objective.
+- Split the work into nine sequential TODOs covering stable IDs, aligned metadata, embedding configuration, collection creation, ingestion, query batching, similarity search, nested-result parsing, and display.
+- Added a dependency-free fast checker using fake Chroma objects and an optional integration checker that loads the real model and verifies 14 documents plus three batched top-3 queries.
+- Added an isolated dependency file, setup guide, review questions, and a Git ignore rule for `.venv-course3`.
+- Verified both Python files compile, the checker passes against a temporary in-memory reference implementation, and the unsolved lab correctly stops at TODO 1.
+
+### Exact next step
+
+Implement `build_ids` in the local lab, run the fast checker, and submit the result for review.
+
+## Course 3 ChromaDB mental-model guide - Date: 2026-08-09
+
+- Consolidated the ChromaDB architecture video, filtering reading, and similarity-search/HNSW reading into one editable long-term revision guide.
+- Added original vector diagrams for the ingestion pipeline, collection anatomy, filtering funnel, embedding space, HNSW layers, index lifecycle, failure diagnosis, and RAG boundary.
+- Used layman analogies, worked code, course-claim corrections, a one-page revision sheet, and ten self-check questions with answers.
+- Generated a 15-page A4 PDF, rendered every page, removed overflow pages, and corrected final diagram and table legibility issues.
+- Preserved the current checkpoint: this revision artifact does not by itself complete the practical ChromaDB similarity-search objective.
+
+### Exact next step
+
+Practice ChromaDB similarity search and result interpretation, then continue collection operations.
+
+## Course 3 local ChromaDB similarity lab fast implementation completed - Date: 2026-08-16
+
+- Implemented all nine local-lab TODOs: stable IDs, aligned metadata, embedding configuration, cosine collection creation, ingestion, query normalization, batched querying, nested result extraction, and ranked display.
+- Confirmed all nine TODOs pass together in the official dependency-free fast checker.
+- Kept the lab partially complete because the real Chroma integration run and all eight review-question answers remain pending.
+- The learner chose to continue the Course 3 study block; no project work or another course starts in parallel.
+
+### Exact next step
+
+Continue Course 3 with ChromaDB collection and database operations, then return to the pending integration run and review questions before marking the similarity-search lab complete.
+
+## Course 3 Module 2 database operations video reviewed - Date: 2026-08-16
+
+- Added the collection-versus-record operation model to the durable notes: create/get/modify collections and add/get/update/delete records.
+- Recorded that `get` retrieves records without similarity ranking and omits embeddings unless explicitly included, while `update` must keep document text and embedding geometry aligned.
+- Preserved the safety and version boundaries: inspect delete matches before removal, enforce authorization scope, and rebuild/re-embed when changing the embedding model, dimensionality, or distance metric.
+
+### Exact next step
+
+Continue Course 3 Module 2 with the next lesson or practice activity on ChromaDB operations.
+
+## Course 3 employee-search lab prepared - Date: 2026-08-16
+
+- Audited the downloaded employee-search lab against the completed grocery similarity lab.
+- Identified existing coverage: embedding setup, collection creation, aligned ingestion, semantic querying, optional filtering, nested results, and ranked display.
+- Created an eight-TODO local lab for the remaining useful skills: structured-row document design, filterable metadata, exact `get` queries, `$and`/`$gte`/`$in` filters, filtered semantic ranking, updates, and previewed deletion.
+- Corrected the source lab's embedding-function placement, `add` versus `upsert` wording, fixed-score assumptions, unused argument, broad exception handling, and overclaims about filtered candidates and full-text search.
+- Verified both Python files compile, the unsolved lab stops at TODO 1, the checker passes against a temporary reference implementation, and the repository secret scan passes.
+
+### Exact next step
+
+Implement `build_employee_document` in the local employee-search lab, run the fast checker, and submit TODO 1 for review.
+
+## Course 3 “How Vector Databases Power RAG” video reviewed - Date: 2026-08-16
+
+- Recorded the offline and online RAG flow: chunk and embed source content, store vectors/text/metadata, embed the query with the same model, filter and retrieve candidates, then assemble the augmented prompt outside the database.
+- Clarified that vector databases commonly handle embedding (when configured), storage, filtering, nearest-neighbor retrieval, and returning candidate content; chunking, reranking, authorization/business rules, prompt construction, and LLM integration remain application/framework responsibilities.
+- Preserved the key failure boundaries: mismatched models, poor chunks, stale embeddings after material changes, and the fact that retrieval does not guarantee a correct answer.
+- Paused the employee-search lab at TODO 1 so the learner can continue the Course 3 sequence.
+
+### Exact next step
+
+Continue Course 3 Module 2 with the next course item; return to the employee-search lab later.
+
+## Course 3 constrained food recommendation/RAG lab prepared - Date: 2026-08-16
+
+- Audited the 3,486-line downloaded food search/RAG project against the two existing local Course 3 labs.
+- Removed repeated collection setup, CRUD, display-only CLI loops, unused conversation history, provider-specific boilerplate, and misleading confidence-percentage presentation.
+- Created a nine-TODO final lab covering dynamic dietary filters, filter-then-rank retrieval, typed result parsing, source-labeled RAG context, an evidence-bounded prompt, citation membership checks, and deterministic fallback.
+- Kept the generator provider-independent and credential-free; the optional integration check requires only ChromaDB and the existing local SentenceTransformer model.
+- Verified both Python files compile, the unsolved checker stops at TODO 1, all nine checks pass against an in-memory reference implementation, and the repository secret scan passes.
+
+### Exact next step
+
+Complete the employee-search lab from TODO 1, then complete the food recommendation/RAG lab from TODO 1; run their fast and real integration checks and answer their review questions before the Course 3 completion review.
+
+
+## Curriculum refresh - Date: 2026-09-12
+
+- Reviewed the saved ten-course certificate, authoritative checkpoint, progress tracker, study rules, and original plan against dated primary engineering guidance through 12 September.
+- Kept the strict course-then-project sequence and Course 3 as the only current learning block. No completion was inferred from elapsed time.
+- Updated plan v2.2 with bounded context management, held-out/calibrated evaluation, resettable tool scenarios, model/configuration regression checks, financial PDF parsing checks, and current MCP protocol/SDK compatibility.
+- Kept multi-agent context modes as optional awareness; no new mandatory course/framework. Preserved the original certificate curriculum snapshot.
+- Replaced expired calendar targets with completion-based blocks and aligned retrieval implementation with Sprint A in the milestone tracker.
+- Regenerated the six-page plan PDF and visually checked every page. Fixed the generator to use the source version in its footer; verified all six revision footers and passed the repository secret scan. Confirmed `.githooks` and the CI secret-scan step remain configured.
+
+### Exact next step
+
+Complete the employee-search lab from TODO 1, then the food recommendation/RAG lab, and close pending integration checks and review answers before Course 3 completion.
+
+
+## Approved course route implemented - Date: 2026-09-12
+
+- Saved the learner-approved Course 3/4/6/7/9 route, selective study depth, deferred Course 5/8 priorities, and conditional Course 10 project reuse in plan v2.3.
+- Distinguished portfolio optionality from full certificate requirements; deferred certificate courses use separate blocks after the initial route.
+- Added specific sprint references and requirements/hints/review coaching with decreasing guidance, targeting independent application and repetitive-course frustration.
+- Updated the progress tracker, session checkpoint, and lab guidelines while preserving existing changes and all completion states.
+- Regenerated the seven-page plan PDF and visually verified every page. Confirmed all revision footers, unchanged completed tracker entries, `.githooks`, and the CI secret-scan step; the repository secret scan passed.
+
+### Exact next step
+
+Resume Course 3 employee-search lab at TODO 1. The learner implements the core logic; assistance supplies hints and review. Project implementation stays paused until Course 3 completion.
+
+
+## Project-driven learning adopted - Date: 2026-09-12
+
+- Learner explicitly replaced the course-first workflow: videos are boring; project tasks, prepared notes, and targeted references now drive learning. One task at a time remains the rule.
+- Full IBM certificate remains a goal. Course 3 video study is paused/incomplete; assessments are reconciled separately at project milestones. Existing labs remain pending gap practice, not project prerequisites.
+- Added a substantial interview-ready note standard: concepts, mechanics, examples, trade-offs, failures, interview answers/follow-ups, honest project evidence, and recall checks.
+- Updated AGENTS.md, plan v3.0, guidelines, progress, and authoritative checkpoint. No learner implementation or course completion claimed.
+- Inspected the existing splitter and tests: overlap is unused and long paragraphs can exceed the limit. These establish the next learning task.
+- Regenerated and visually verified the five-page plan PDF. Verified completed checkboxes are unchanged, the secret scan passes, and Git hooks/CI retain secret scanning.
+
+### Exact next action for another chat
+
+Read the checkpoint/guidelines; create and teach `docs/learning_notes/01_chunking_and_source_metadata.md`; then give a small chunking exercise for the learner to implement in the existing project. Include interview preparation and hints, not the full solution. Verify the test environment as needed.
+
+
+## Sprint A chunking lesson and first exercise prepared - Date: 2026-09-12
+
+- Created `docs/learning_notes/01_chunking_and_source_metadata.md` as a self-contained lesson covering character/token limits, recursive boundary fallback, oversized paragraphs, overlap semantics, stable IDs, source/page/section metadata, financial tables, trade-offs, failures, evaluation, interview answers, follow-ups, misconceptions, and recall questions.
+- Kept the project evidence honest: the current splitter still groups only blank-line paragraphs, ignores overlap, and can emit oversized chunks; typed provenance, stable IDs, table-aware ingestion, embeddings, persistence, and retrieval remain planned.
+- Repaired the ignored `.venv` with the pinned requirements and verified the pre-exercise baseline: all 18 application tests passed and the repository secret scan passed. The environment is not yet a clean-install proof because a pre-existing extra `langgraph-sdk` package conflicts with the pinned `websockets` version.
+- Ruff passes for the maintained `src` and `tests` scope. A full `src tests scripts` check remains blocked by two pre-existing issues in the untracked `scripts/generate_chromadb_mental_model_pdf.py`: an unused import and a semicolon-separated statement.
+- Added two intentionally failing learner-exercise checks for splitting an oversized paragraph without losing words and hard-splitting one indivisible word. No production solution, overlap implementation, or metadata implementation was supplied.
+
+### Exact next action
+
+The learner implements only the oversized-paragraph fallback in `split_document` with `chunk_overlap=0`, runs the focused tests, and submits the change for review. Overlap is the next changed requirement after this exercise passes and is explained.
+
+
+## Quant-finance curriculum integration - Date: 2026-09-12
+
+- Accessed the learner's Reddit guide and checked the role/interview, learning-resource, financial-data, and research-validation claims against primary sources. Kept role-specific preparation and active practice; omitted unsupported platform rankings, universal score/degree rules, and preparation promises.
+- Updated plan v4.0 around one financial-evidence and quantitative-research system. Added a sequential Sprint Q after retrieval/evaluation, with probability/statistics, point-in-time data, baselines, chronological experiments, costs, bias checks, and a reproducible research memo.
+- Created `docs/quant_finance_curriculum_design.md` with role options, targeted mathematics, a later diagnostic, data/experiment contracts, failure demonstrations, and interview answer outlines/follow-ups. AI + quant research engineering is provisional; no specialization was selected on the learner's behalf.
+- Integrated financial provenance and research-run controls into the existing AI/service/tool/recovery/deployment sprints. Added the quant motivation to the existing chunking lesson and corrected the README's stale course-first status.
+- Preserved learner ownership and the exact next exercise. No core implementation, quantitative mastery, trading performance, or certificate completion is claimed. The learner's 1-2 hours/day informs a provisional 220-360-hour core estimate; outstanding certificate work and specialist extensions require separate time.
+- Regenerated the nine-page plan PDF and visually inspected every page; verified all v4.0 revision footers. Markdown/Python whitespace checks, scoped PDF-generator Ruff, and the secret scan passed; `.githooks` and CI still run secret scanning. Verified the splitter and exercise-test hashes are unchanged; did not rerun the intentionally failing application exercise suite for this documentation-only change. Generic Git whitespace checking also reports PDF-format whitespace, so text-source checks excluded binary artifacts.
+
+### Exact next action
+
+Continue the existing oversized-paragraph fallback exercise in `split_document` with `chunk_overlap=0`. Let the learner implement it, then provide hints/review and test the changed requirement. Do not start backtesting or a second mathematics course today.
+
+## Quant research direction confirmed - Date: 2026-09-12
+
+- Learner explicitly selected quant research as the overall direction. Replaced the provisional research-engineering route in plan v4.1, the curriculum companion, current checkpoint, progress, guidelines, and README.
+- Promoted deeper mathematics/statistics, financial models, market-data research, paper replication, and an independent extension into required Sprint R after Q. AI/service capabilities support research; researcher/developer/trader selection is no longer pending.
+- Clarified that the earlier 220-360-hour estimate covers the narrower initial project, not the expanded research curriculum. A new total requires the mathematics diagnostic and observed learning pace.
+- Preserved the learner-owned oversized-paragraph exercise as the next action. No implementation, mastery, or course completion was added.
+- Regenerated the nine-page v4.1 plan PDF and visually checked every page and revision footer. The repository secret scan and Markdown/Python whitespace checks passed.
+
+## Plan v4.2 sequence revision - Date: 2026-10-06
+
+- Project moved from Codex to Claude. Codex produced a read-only handoff audit: 18 application tests passing and 2 intentional exercise failures; no unpushed commits; the newest planning and exercise files are uncommitted.
+- Claude reviewed plan v4.1 and the learner approved an update. v4.2 keeps the quant-research direction, research standards, coaching rules, and full-certificate goal.
+- Changes: Sprint A split into A-core and A-provenance; six-question mathematics diagnostic moved into A-core; Q1 and a first Kenneth French factor replication (Q-R1) moved ahead of Sprint B; SEC XBRL facts are the primary first-experiment feature source; Sprint B follows Q3; C-F sized to certificate and research need; engineering and quant tracks alternate by day or week; planning capped at about 10% of study time; every study session logged with minutes and track.
+- Reason: no study session was logged after 12 September and no learner implementation since 16 August, and in v4.1 all quant work sat behind Sprints A and B.
+- Updated the plan, curriculum companion (v1.2), checkpoint, progress, README, and lab guidelines. Regenerated only the 11-page plan PDF and checked every page and footer.
+- No learner exercise was implemented and no course completion changed.
+
+### Exact next action
+
+Learner implements the oversized-paragraph fallback in `split_document` with `chunk_overlap=0`. On the next quant-track day: the six-question diagnostic, without AI answers.

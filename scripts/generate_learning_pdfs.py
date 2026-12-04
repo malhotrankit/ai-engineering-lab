@@ -41,7 +41,7 @@ SPECS = (
     PdfSpec(
         ROOT / "docs/AI_Application_Engineering_16_Week_Plan.md",
         ROOT / "docs/AI_Application_Engineering_16_Week_Plan.pdf",
-        "16-Week AI Application Engineering Plan",
+        "Quantitative Research with AI Plan",
     ),
     PdfSpec(
         ROOT / "coursera_notes/course_1_master_revision.md",
@@ -403,7 +403,7 @@ def markdown_story(
     return story
 
 
-def page_decorator(short_title: str):
+def page_decorator(short_title: str, revision: str = "Updated 8 August 2026"):
     def decorate(canvas, doc) -> None:
         canvas.saveState()
         page_width, page_height = A4
@@ -416,7 +416,7 @@ def page_decorator(short_title: str):
         canvas.setFillColor(MUTED)
         canvas.drawString(18 * mm, page_height - 10 * mm, short_title)
         canvas.drawRightString(page_width - 18 * mm, 10 * mm, f"Page {doc.page}")
-        canvas.drawString(18 * mm, 10 * mm, "Updated 8 August 2026")
+        canvas.drawString(18 * mm, 10 * mm, revision)
         canvas.restoreState()
 
     return decorate
@@ -447,7 +447,9 @@ def generate(spec: PdfSpec) -> None:
             subject="AI application engineering job-readiness material",
         )
         story = markdown_story(markdown, styles, usable_width)
-        decorator = page_decorator(spec.short_title)
+        revision_match = re.search(r"^Version[^\n]*", markdown, re.MULTILINE)
+        revision = revision_match.group(0) if revision_match else "Updated 8 August 2026"
+        decorator = page_decorator(spec.short_title, normalize_text(revision))
         document.build(story, onFirstPage=decorator, onLaterPages=decorator)
         os.replace(temp_path, spec.output)
         print(f"generated {spec.output.relative_to(ROOT)}")

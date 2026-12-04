@@ -15,6 +15,25 @@ def test_split_document_chunking():
     assert "Paragraph 1: Policy details." in chunks[0]
 
 
+def test_split_document_splits_oversized_paragraph_without_losing_words():
+    text = (
+        "Revenue increased while operating cash flow remained positive for the quarter."
+    )
+
+    chunks = split_document(text, chunk_size=24, chunk_overlap=0)
+
+    assert all(0 < len(chunk) <= 24 for chunk in chunks)
+    assert " ".join(" ".join(chunks).split()) == text
+
+
+def test_split_document_hard_splits_one_word_larger_than_limit():
+    text = "A" * 25
+
+    chunks = split_document(text, chunk_size=10, chunk_overlap=0)
+
+    assert chunks == ["A" * 10, "A" * 10, "A" * 5]
+
+
 def test_build_augmented_prompt():
     chunks = ["Smoking is not permitted in company vehicles."]
     query = "Can I smoke in company vehicles?"

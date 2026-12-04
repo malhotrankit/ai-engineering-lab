@@ -1,13 +1,15 @@
-# AI Engineering Lab: Financial Data & Earnings Call Extractor
+# Quant Research with AI: Financial Data & Earnings Research Lab
 
-A learning and portfolio project for building a reliable financial-document AI service. The current implementation covers typed extraction, direct Gemini structured output, basic chunking/prompt utilities, and unit-tested evidence substring checks. Real vector retrieval, evaluation, FastAPI, observability, agent workflows, MCP, and deployment are planned and should not be inferred from the current code.
+A learning and portfolio project for building a reliable financial-document AI service, with a planned extension into auditable quantitative research. The current implementation covers typed extraction, direct Gemini structured output, basic chunking/prompt utilities, and unit-tested evidence substring checks. Real vector retrieval, evaluation, point-in-time research datasets, backtesting, FastAPI, observability, agent workflows, MCP, and deployment are planned and should not be inferred from the current code. No brokerage integration or live trading is in scope.
 
-## Current status - Week 4 of 16
+## Current status - Sprint A
+
+The confirmed overall learning direction is quant research. Mathematics, statistical/financial modeling, paper replication, and independent experiments are core requirements; AI and software engineering support the research. See plan v4.2 for the required Q/R research stages and their order.
 
 - Completed: Pydantic schemas, fake/live structured extraction, basic grounding checks, CI configuration, and Course 1-2 RAG practice labs.
-- Current learning block: Course 3 only. Course 6 has not started.
-- Next project block: after Course 3, pause Coursera and add real ingestion, embeddings, retrieval, and citations under `src/`.
-- Roadmap: see `docs/AI_Application_Engineering_16_Week_Plan.md` and `docs/session_context.md`.
+- Current learning block: project-driven Sprint A. Course 3 remains incomplete; Course 6 has not started. Full certificate requirements are tracked separately from project mastery.
+- Exact next exercise: learner-owned oversized-paragraph handling in `split_document`, with `chunk_overlap=0`. Two exercise tests intentionally fail until implemented; overlap and metadata follow later.
+- Roadmap: see `docs/AI_Application_Engineering_16_Week_Plan.md`, its quant-finance companion `docs/quant_finance_curriculum_design.md`, and the authoritative `docs/session_context.md`. The historical 16-week filename is not a deadline.
 
 ---
 

@@ -13,15 +13,17 @@ At the start of a learning, planning, course, or implementation task, read:
 
 Do not infer progress from an old chat or an outdated handoff when these files disagree. `docs/session_context.md` is authoritative.
 
-## Sequential-work rule
+## Project-driven learning workflow
 
-The learner does one focus block at a time and does not combine course study with project implementation in the same block.
+Approved 12 September 2026: this supersedes the earlier course-then-project rule. The financial-document project drives learning; the full Coursera certificate remains a separate completion goal.
 
-Use this pattern:
+Use one task at a time: read interview-ready notes -> attempt the feature -> use targeted documentation or hints -> test -> explain the trade-offs -> implement one changed requirement. Related reading and implementation belong in the same task. Videos are optional explanations where platform requirements permit; they are not the default learning method.
 
-`complete one course block -> pause the course -> complete its dedicated project sprint -> start the next course block`
+The learner writes core logic. Give requirements and review, escalating from a question to a conceptual hint to pseudocode only when needed. Supply full solutions only when explicitly requested. Use existing course labs selectively to close gaps; their completion does not block project progress.
 
-Do not propose “learn this while implementing it,” daily course/project alternation, or other parallel workflows unless the learner explicitly changes this preference.
+After a project milestone, reconcile the matching course requirements and use a focused certificate session for outstanding assessments/submissions. Do not run two unrelated tasks simultaneously or mark a course complete from project mastery alone. Verify platform requirements before deciding an item can be skipped. Track project evidence and certificate completion separately.
+
+Before teaching a feature, follow the interview-ready note standard in `coursera_notes/lab_guidelines.md`. Keep notes in `docs/learning_notes/`, with hints rather than complete exercise solutions.
 
 ## Automatic progress tracking
 
