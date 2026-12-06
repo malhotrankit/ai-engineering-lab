@@ -1,6 +1,7 @@
 """Unit tests for the RAG pipeline module."""
 
 from ai_engineering_lab.rag_pipeline import split_document, build_augmented_prompt
+from ai_engineering_lab.rag_pipeline import _hard_split
 
 
 def test_split_document_empty():
@@ -42,3 +43,10 @@ def test_build_augmented_prompt():
     assert "System: Use ONLY the provided document context" in prompt
     assert "Smoking is not permitted in company vehicles." in prompt
     assert "User Question: Can I smoke in company vehicles?" in prompt
+
+
+def test_hard_split():
+    assert _hard_split("A" * 25, 10) == ["A" * 10, "A" * 10, "A" * 5]
+    assert _hard_split("ABC", 10) == ["ABC"]
+    assert _hard_split("A" * 20, 10) == ["A" * 10, "A" * 10]
+    assert _hard_split("ABCDEFGHIJKL", 5) == ["ABCDE", "FGHIJ", "KL"]

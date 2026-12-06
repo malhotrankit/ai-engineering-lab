@@ -10,6 +10,29 @@ class RAGChunk(BaseModel):
     metadata: dict[str, Any] = Field(default_factory=dict)
 
 
+def _hard_split(word: str, size: int) -> list[str]:
+    """Cut a word into pieces of at most `size` characters."""
+    result = []
+    if len(word) <= size:
+        result.append(word)
+        return result
+    else:
+        for i in range(0, len(word), size):
+            if i + size <= len(word):
+                result.append(word[i : i + size])
+            else:
+                break
+        end = len(word) % size
+        if end != 0:
+            result.append(word[len(word) - end : len(word)])
+        return result
+
+
+def __hard_split(word: str, size: int) -> list[str]:
+    """Cut a word into pieces of at most `size` characters."""
+    return [word[i : i + size] for i in range(0, len(word), size)]
+
+
 def split_document(
     text: str, chunk_size: int = 1000, chunk_overlap: int = 100
 ) -> list[str]:
