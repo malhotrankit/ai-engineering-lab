@@ -1,7 +1,7 @@
 """Unit tests for the RAG pipeline module."""
 
 from ai_engineering_lab.rag_pipeline import split_document, build_augmented_prompt
-from ai_engineering_lab.rag_pipeline import _hard_split
+from ai_engineering_lab.rag_pipeline import _hard_split, _split_long_paragraph
 
 
 def test_split_document_empty():
@@ -50,3 +50,15 @@ def test_hard_split():
     assert _hard_split("ABC", 10) == ["ABC"]
     assert _hard_split("A" * 20, 10) == ["A" * 10, "A" * 10]
     assert _hard_split("ABCDEFGHIJKL", 5) == ["ABCDE", "FGHIJ", "KL"]
+
+
+def test_split_long_paragraph():
+    assert _split_long_paragraph("aa bb cc", 5) == ["aa bb", "cc"]
+    assert _split_long_paragraph("aa bb cc", 100) == ["aa bb cc"]
+    assert _split_long_paragraph("aa BBBBBBBBBBBB cc", 5) == [
+        "aa",
+        "BBBBB",
+        "BBBBB",
+        "BB",
+        "cc",
+    ]

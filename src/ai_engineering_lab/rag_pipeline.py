@@ -33,6 +33,45 @@ def __hard_split(word: str, size: int) -> list[str]:
     return [word[i : i + size] for i in range(0, len(word), size)]
 
 
+def _split_long_paragraph(paragraph: str, size: int) -> list[str]:
+    """Split a paragraph longer than `size` into pieces of at most `size` characters,
+    cutting between words. A single word longer than `size` is cut with _hard_split."""
+    # split() with no argument splits on any whitespace and drops empty strings,
+    # so two spaces in a row do not create an empty "word".
+    words = paragraph.split()
+    result = []
+    sentence = ""  # the piece we are currently building
+
+    for word in words:
+        # A space is needed only between words, never at the start of a piece.
+        separator = " " if sentence else ""
+
+        if len(sentence) + len(separator) + len(word) <= size:
+            # The word fits: add it to the current piece.
+            sentence = sentence + separator + word
+        else:
+            # The word does not fit: close the current piece first (moment a).
+            if sentence:
+                result.append(sentence)
+                sentence = ""
+
+            if len(word) > size:
+                # One word longer than `size` on its own: cut it into hard pieces.
+                # Each hard piece becomes its own chunk, and we start again empty.
+                breakdown = __hard_split(word, size)
+                for w in breakdown:
+                    result.append(w)
+            else:
+                # Normal word: it starts the next piece.
+                sentence = word
+
+    # Moment (b): the last piece is still being built when the loop ends.
+    if sentence:
+        result.append(sentence)
+
+    return result
+
+
 def split_document(
     text: str, chunk_size: int = 1000, chunk_overlap: int = 100
 ) -> list[str]:
@@ -48,6 +87,12 @@ def split_document(
     current_chunk = ""
 
     for paragraph in paragraphs:
+        if len(paragraph) > chunk_size:
+            if current_chunk:
+                chunks.append(current_chunk)
+                current_chunk = ""
+            chunks.extend(_split_long_paragraph(paragraph, chunk_size))
+            continue
         if len(current_chunk) + len(paragraph) + 2 <= chunk_size:
             current_chunk = f"{current_chunk}\n\n{paragraph}".strip()
         else:
