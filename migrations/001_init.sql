@@ -30,6 +30,3 @@ CREATE TABLE chunks (
 
 -- Approximate nearest-neighbour search; operator class must match the <=> (cosine) queries
 CREATE INDEX chunks_embedding_hnsw_idx ON chunks USING hnsw (embedding vector_cosine_ops);
-
--- Foreign keys are not indexed automatically; needed for JOINs and ON DELETE CASCADE
-CREATE INDEX chunks_document_id_idx ON chunks (document_id);
