@@ -75,31 +75,54 @@ def _split_long_paragraph(paragraph: str, size: int) -> list[str]:
 def split_document(
     text: str, chunk_size: int = 1000, chunk_overlap: int = 100
 ) -> list[str]:
-    """Splits raw document text recursively by double newlines, single newlines, and spaces.
+    """Split document text into chunks of at most `chunk_size` characters.
 
-    Ensures sentences remain contiguous without mid-word slicing.
+    Strategy: keep whole paragraphs together and pack as many as fit into one chunk.
+    Only a paragraph that is too long on its own is cut, between words
+    (see _split_long_paragraph).
+
+    Note: `chunk_overlap` is accepted but NOT used yet; chunks do not overlap.
     """
+    # Empty or whitespace-only text (e.g. a blank PDF page) gives no chunks.
     if not text.strip():
         return []
 
+    # Step 1: cut the text into paragraphs.
+    # A paragraph boundary is a blank line ("\n\n"). .strip() removes spaces and
+    # newlines at both ends; "if p.strip()" drops paragraphs that are only whitespace.
     paragraphs = [p.strip() for p in text.split("\n\n") if p.strip()]
-    chunks: list[str] = []
-    current_chunk = ""
 
+    chunks: list[str] = []  # the finished chunks we return
+    current_chunk = ""  # the chunk we are filling right now
+
+    # Step 2: go through the paragraphs and pack them into chunks.
     for paragraph in paragraphs:
+        # Case A: this paragraph alone is bigger than a whole chunk.
         if len(paragraph) > chunk_size:
+            # First close the chunk we were building, so it is not lost.
             if current_chunk:
                 chunks.append(current_chunk)
                 current_chunk = ""
+            # Then cut the long paragraph between words into chunk-sized pieces.
+            # extend (not append) adds each piece as its own chunk.
             chunks.extend(_split_long_paragraph(paragraph, chunk_size))
-            continue
+            continue  # go straight to the next paragraph
+
+        # Case B: the paragraph still fits into the current chunk.
+        # "+ 2" counts the "\n\n" we put between two paragraphs.
         if len(current_chunk) + len(paragraph) + 2 <= chunk_size:
+            # Join with a blank line. .strip() removes the leading "\n\n"
+            # that appears when current_chunk is still empty.
             current_chunk = f"{current_chunk}\n\n{paragraph}".strip()
+
+        # Case C: it does not fit, so close the current chunk and
+        # start a new one with this paragraph.
         else:
             if current_chunk:
                 chunks.append(current_chunk)
             current_chunk = paragraph
 
+    # Step 3: the last chunk is still "open" when the loop ends, so add it.
     if current_chunk:
         chunks.append(current_chunk)
 
