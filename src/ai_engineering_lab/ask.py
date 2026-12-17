@@ -14,14 +14,18 @@ logger = logging.getLogger(__name__)
 
 
 class LLMCitation(BaseModel):
-    source: int = Field(ge=1)
-    quote: str = Field(min_length=1)
+    source: int = Field(ge=1, description="Number of the source the quote comes from, e.g. 2 for [2].")
+    quote: str = Field(min_length=1, description="Exact text copied character for character from that one source, about one sentence long.")
 
 
 class LLMAnswer(BaseModel):
-    answer: str
-    answerable: bool
-    citations: list[LLMCitation] = Field(default_factory=list)
+    answer: str = Field(description="Short answer to the question, using only the sources. Empty string if answerable is false.")
+    answerable: bool = Field(description="true only if the sources contain the answer, otherwise false.")
+    citations: list[LLMCitation] = Field(
+        default_factory=list,
+        description="Quotes that support the answer: at least one if answerable is true, empty list if it is false.",
+    )
+
 
 FIXED_MESSAGES: dict[str, str] = {
     "off_topic": "This question doesn't seem to be about the company's filings. Please ask about something they cover, such as sales, costs or legal proceedings.",

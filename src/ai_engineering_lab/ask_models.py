@@ -2,6 +2,10 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+class AskRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=1000)
+    ticker: str = Field(min_length=1, max_length=10)
+
 class Citation(BaseModel):
     ticker: str = Field(min_length=1)
     filing_type: Literal["10-K" , "10-Q" , "8-K"]
