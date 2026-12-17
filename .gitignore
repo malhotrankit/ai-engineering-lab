@@ -38,3 +38,8 @@ chroma_db_storage/
 
 # Local scratch space
 scratch/
+
+# IDE and output folders
+.idea/
+output/
+tmp/
