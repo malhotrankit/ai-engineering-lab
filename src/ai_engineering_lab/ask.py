@@ -14,13 +14,22 @@ logger = logging.getLogger(__name__)
 
 
 class LLMCitation(BaseModel):
-    source: int = Field(ge=1, description="Number of the source the quote comes from, e.g. 2 for [2].")
-    quote: str = Field(min_length=1, description="Exact text copied character for character from that one source, about one sentence long.")
+    source: int = Field(
+        ge=1, description="Number of the source the quote comes from, e.g. 2 for [2]."
+    )
+    quote: str = Field(
+        min_length=1,
+        description="Exact text copied character for character from that one source, about one sentence long.",
+    )
 
 
 class LLMAnswer(BaseModel):
-    answer: str = Field(description="Short answer to the question, using only the sources. Empty string if answerable is false.")
-    answerable: bool = Field(description="true only if the sources contain the answer, otherwise false.")
+    answer: str = Field(
+        description="Short answer to the question, using only the sources. Empty string if answerable is false."
+    )
+    answerable: bool = Field(
+        description="true only if the sources contain the answer, otherwise false."
+    )
     citations: list[LLMCitation] = Field(
         default_factory=list,
         description="Quotes that support the answer: at least one if answerable is true, empty list if it is false.",
@@ -36,7 +45,7 @@ FIXED_MESSAGES: dict[str, str] = {
 
 
 def build_prompt(question: str, rows: list[dict]) -> str:
-    sources =[]
+    sources = []
     for index, row in enumerate(rows, start=1):
         sources.append(f"[{index}] {row['content']}")
     sources_text = "\n".join(sources)
@@ -58,73 +67,99 @@ def build_prompt(question: str, rows: list[dict]) -> str:
 
     return final_prompt
 
+
 def call_llm(client: openai.Client, prompt: str, model: str) -> LLMAnswer:
     response = client.chat.completions.create(
         model=model,
         messages=[{"role": "user", "content": prompt}],
-        response_format={"type": "json_object"}
+        response_format={"type": "json_object"},
     )
     message_content = response.choices[0].message.content
     llm_answer = LLMAnswer.model_validate_json(message_content)
     return llm_answer
 
 
-def ask(embedding_client: Client,
-        openai_client: openai.Client,
-        db_connection: psycopg.Connection,
-        question: str,
-        ticker: str,
-        model: str,
-        k : int = 5) -> AskResult:
+def ask(
+    embedding_client: Client,
+    openai_client: openai.Client,
+    db_connection: psycopg.Connection,
+    question: str,
+    ticker: str,
+    model: str,
+    k: int = 5,
+) -> AskResult:
     question_embedding = embed(embedding_client, question)
     rows = search(db_connection, question_embedding, ticker, k)
     if len(rows) == 0:
-        return AskResult(answerable=False, citations=[], answer=FIXED_MESSAGES["no_documents"], reason="no_documents")
+        return AskResult(
+            answerable=False,
+            citations=[],
+            answer=FIXED_MESSAGES["no_documents"],
+            reason="no_documents",
+        )
     else:
-        if rows[0]['distance'] >= MAX_DISTANCE:
-            return AskResult(answerable=False, citations=[],answer=FIXED_MESSAGES["off_topic"], reason="off_topic")
+        if rows[0]["distance"] >= MAX_DISTANCE:
+            return AskResult(
+                answerable=False,
+                citations=[],
+                answer=FIXED_MESSAGES["off_topic"],
+                reason="off_topic",
+            )
     final_prompt = build_prompt(question, rows)
     try:
         llm_answer = call_llm(openai_client, final_prompt, model=model)
-    except (openai.APIError , ValidationError) as e:
+    except (openai.APIError, ValidationError) as e:
         logger.warning("LLM call failed: %s: %s", type(e).__name__, e)
-        return AskResult(answerable=False, citations=[], answer=FIXED_MESSAGES["llm_unavailable"], reason="llm_unavailable")
+        return AskResult(
+            answerable=False,
+            citations=[],
+            answer=FIXED_MESSAGES["llm_unavailable"],
+            reason="llm_unavailable",
+        )
     if not llm_answer.answerable:
-        return AskResult(answerable=False,citations=[],answer=FIXED_MESSAGES['insufficient_context'], reason="insufficient_context")
+        return AskResult(
+            answerable=False,
+            citations=[],
+            answer=FIXED_MESSAGES["insufficient_context"],
+            reason="insufficient_context",
+        )
     correct_citations = []
     for llm_citation in llm_answer.citations:
-        if llm_citation.source <= len(rows) and llm_citation.quote in rows[llm_citation.source -1]['content']:
+        if (
+            llm_citation.source <= len(rows)
+            and llm_citation.quote in rows[llm_citation.source - 1]["content"]
+        ):
             correct_citations.append(llm_citation)
         else:
-            logger.warning("Dropped citation: source=%s quote=%r", llm_citation.source, llm_citation.quote)
+            logger.warning(
+                "Dropped citation: source=%s quote=%r",
+                llm_citation.source,
+                llm_citation.quote,
+            )
     if len(correct_citations) == 0:
-        logger.warning("No valid citations left: LLM sent %s, all rejected", len(llm_answer.citations))
-        return AskResult(answerable=False, citations=[], answer=FIXED_MESSAGES["llm_unavailable"], reason="llm_unavailable")
+        logger.warning(
+            "No valid citations left: LLM sent %s, all rejected",
+            len(llm_answer.citations),
+        )
+        return AskResult(
+            answerable=False,
+            citations=[],
+            answer=FIXED_MESSAGES["llm_unavailable"],
+            reason="llm_unavailable",
+        )
     citations = []
     for c in correct_citations:
-        row = c.source -1
-        citations.append(Citation(ticker=rows[row]['ticker'],
-                                  filing_type=rows[row]['filing_type'],
-                                  fiscal_year=rows[row]['fiscal_year'],
-                                  fiscal_quarter=rows[row]['fiscal_quarter'],
-                                  page=rows[row]['page_number'],
-                                  quote=c.quote))
-    return AskResult(answerable=True,answer=llm_answer.answer, citations=citations, reason="ok")
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+        row = c.source - 1
+        citations.append(
+            Citation(
+                ticker=rows[row]["ticker"],
+                filing_type=rows[row]["filing_type"],
+                fiscal_year=rows[row]["fiscal_year"],
+                fiscal_quarter=rows[row]["fiscal_quarter"],
+                page=rows[row]["page_number"],
+                quote=c.quote,
+            )
+        )
+    return AskResult(
+        answerable=True, answer=llm_answer.answer, citations=citations, reason="ok"
+    )

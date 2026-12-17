@@ -38,18 +38,19 @@ def health() -> dict[str, str]:
 
 
 @app.post("/ask")
-def ask_question(request: Request ,body: AskRequest, response: Response) -> AskResult:
+def ask_question(request: Request, body: AskRequest, response: Response) -> AskResult:
     model = request.app.state.model
-    embedding_client =request.app.state.genai_client
+    embedding_client = request.app.state.genai_client
     llm_client = request.app.state.openai_client
     with psycopg.connect(request.app.state.db_url) as conn:
-        ask_result = ask(question=body.question,
-                         ticker=body.ticker,
-                         model=model,
-                         embedding_client=embedding_client,
-                         db_connection=conn,
-                         openai_client=llm_client)
+        ask_result = ask(
+            question=body.question,
+            ticker=body.ticker,
+            model=model,
+            embedding_client=embedding_client,
+            db_connection=conn,
+            openai_client=llm_client,
+        )
     if ask_result.reason == LLM_UNAVAILABLE:
         response.status_code = 503
     return ask_result
-

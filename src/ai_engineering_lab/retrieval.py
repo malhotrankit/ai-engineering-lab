@@ -8,12 +8,20 @@ EMBED_DIMS = 768
 
 
 def embed(client: genai.Client, question: str) -> list[float]:
-    embedding = client.models.embed_content(model=EMBED_MODEL,contents=[types.Content(parts=[types.Part(text=question)])],config=types.EmbedContentConfig(output_dimensionality=EMBED_DIMS))
+    embedding = client.models.embed_content(
+        model=EMBED_MODEL,
+        contents=[types.Content(parts=[types.Part(text=question)])],
+        config=types.EmbedContentConfig(output_dimensionality=EMBED_DIMS),
+    )
     return embedding.embeddings[0].values
 
-def search(conn : psycopg.Connection, vector: list[float], ticker: str, k =5) -> list[dict]:
+
+def search(
+    conn: psycopg.Connection, vector: list[float], ticker: str, k=5
+) -> list[dict]:
     with conn.cursor(row_factory=dict_row) as cur:
-        rows_as_dictionary = cur.execute("""SELECT 
+        rows_as_dictionary = cur.execute(
+            """SELECT 
         d.ticker, 
         d.filing_type, 
         d.fiscal_year, 
@@ -28,5 +36,7 @@ def search(conn : psycopg.Connection, vector: list[float], ticker: str, k =5) ->
             d.fiscal_quarter = 3
             ORDER BY distance
             LIMIT %s
-          """, (vector, ticker, k)).fetchall()
+          """,
+            (vector, ticker, k),
+        ).fetchall()
         return rows_as_dictionary
