@@ -1,0 +1,282 @@
+[
+  {
+    "id": "net_sales_q3",
+    "question": "How much revenue did Apple make this quarter?",
+    "ticker": "AAPL",
+    "fiscal_year": 2026,
+    "fiscal_quarter": 3,
+    "expected_reason": "ok",
+    "expected_facts": [
+      "109,417"
+    ],
+    "expected_sources": [
+      {
+        "fiscal_year": 2026,
+        "fiscal_quarter": 3,
+        "page": 4
+      },
+      {
+        "fiscal_year": 2026,
+        "fiscal_quarter": 3,
+        "page": 9
+      },
+      {
+        "fiscal_year": 2026,
+        "fiscal_quarter": 3,
+        "page": 15
+      },
+      {
+        "fiscal_year": 2026,
+        "fiscal_quarter": 3,
+        "page": 17
+      },
+      {
+        "fiscal_year": 2026,
+        "fiscal_quarter": 3,
+        "page": 18
+      }
+    ],
+    "split": "practice"
+  },
+  {
+    "id": "net_sales_nine_months_q3",
+    "question": "How much revenue did Apple make in the first nine months of fiscal 2026?",
+    "ticker": "AAPL",
+    "fiscal_year": 2026,
+    "fiscal_quarter": 3,
+    "expected_reason": "ok",
+    "expected_facts": [
+      "364,357"
+    ],
+    "expected_sources": [
+      {
+        "fiscal_year": 2026,
+        "fiscal_quarter": 3,
+        "page": 4
+      },
+      {
+        "fiscal_year": 2026,
+        "fiscal_quarter": 3,
+        "page": 9
+      },
+      {
+        "fiscal_year": 2026,
+        "fiscal_quarter": 3,
+        "page": 15
+      },
+      {
+        "fiscal_year": 2026,
+        "fiscal_quarter": 3,
+        "page": 17
+      },
+      {
+        "fiscal_year": 2026,
+        "fiscal_quarter": 3,
+        "page": 18
+      }
+    ],
+    "split": "practice"
+  },
+  {
+    "id": "total_assets_q3",
+    "question": "How much are all of Apple's assets worth?",
+    "ticker": "AAPL",
+    "fiscal_year": 2026,
+    "fiscal_quarter": 3,
+    "expected_reason": "ok",
+    "expected_facts": [
+      "383,266"
+    ],
+    "expected_sources": [
+      {
+        "fiscal_year": 2026,
+        "fiscal_quarter": 3,
+        "page": 6
+      }
+    ],
+    "split": "practice"
+  },
+  {
+    "id": "china_q3",
+    "question": "How did sales in China develop compared with last year?",
+    "ticker": "AAPL",
+    "fiscal_year": 2026,
+    "fiscal_quarter": 3,
+    "expected_reason": "ok",
+    "expected_facts": [
+      "18,816",
+      "15,369"
+    ],
+    "expected_sources": [
+      {
+        "fiscal_year": 2026,
+        "fiscal_quarter": 3,
+        "page": 15
+      },
+      {
+        "fiscal_year": 2026,
+        "fiscal_quarter": 3,
+        "page": 17
+      }
+    ],
+    "split": "practice"
+  },
+  {
+    "id": "eps_q2",
+    "question": "What was Apple's profit per share?",
+    "ticker": "AAPL",
+    "fiscal_year": 2026,
+    "fiscal_quarter": 2,
+    "expected_reason": "ok",
+    "expected_facts": [
+      "2.01"
+    ],
+    "expected_sources": [
+      {
+        "fiscal_year": 2026,
+        "fiscal_quarter": 2,
+        "page": 4
+      },
+      {
+        "fiscal_year": 2026,
+        "fiscal_quarter": 2,
+        "page": 10
+      }
+    ],
+    "split": "practice"
+  },
+  {
+    "id": "gross_margin_q3",
+    "question": "Did Apple's gross margin go up or down compared with last year?",
+    "ticker": "AAPL",
+    "fiscal_year": 2026,
+    "fiscal_quarter": 3,
+    "expected_reason": "ok",
+    "expected_facts": [
+      "50.1",
+      "46.5"
+    ],
+    "expected_sources": [
+      {
+        "fiscal_year": 2026,
+        "fiscal_quarter": 3,
+        "page": 19
+      }
+    ],
+    "split": "practice"
+  },
+  {
+    "id": "eu_fine_q3",
+    "question": "Did the EU fine Apple, and how much?",
+    "ticker": "AAPL",
+    "fiscal_year": 2026,
+    "fiscal_quarter": 3,
+    "expected_reason": "ok",
+    "expected_facts": [
+      "500 million"
+    ],
+    "expected_sources": [
+      {
+        "fiscal_year": 2026,
+        "fiscal_quarter": 3,
+        "page": 23
+      }
+    ],
+    "split": "practice"
+  },
+  {
+    "id": "iphone_q2_vs_q3",
+    "question": "Did Apple make more money with iPhones in the second or the third quarter of 2026?",
+    "ticker": "AAPL",
+    "fiscal_year": null,
+    "fiscal_quarter": null,
+    "expected_reason": "ok",
+    "expected_facts": [
+      "56,994",
+      "54,252"
+    ],
+    "expected_sources": [
+      {
+        "fiscal_year": 2026,
+        "fiscal_quarter": 2,
+        "page": 9
+      },
+      {
+        "fiscal_year": 2026,
+        "fiscal_quarter": 2,
+        "page": 18
+      },
+      {
+        "fiscal_year": 2026,
+        "fiscal_quarter": 3,
+        "page": 9
+      },
+      {
+        "fiscal_year": 2026,
+        "fiscal_quarter": 3,
+        "page": 18
+      }
+    ],
+    "split": "practice"
+  },
+  {
+    "id": "weather",
+    "question": "What is the weather in Berlin tomorrow?",
+    "ticker": "AAPL",
+    "fiscal_year": null,
+    "fiscal_quarter": null,
+    "expected_reason": "off_topic",
+    "expected_facts": [],
+    "expected_sources": [],
+    "split": "practice"
+  },
+  {
+    "id": "operating_cash_q2",
+    "question": "How much cash did Apple's business bring in during the first six months of fiscal 2026?",
+    "ticker": "AAPL",
+    "fiscal_year": 2026,
+    "fiscal_quarter": 2,
+    "expected_reason": "ok",
+    "expected_facts": [
+      "82,627"
+    ],
+    "expected_sources": [
+      {
+        "fiscal_year": 2026,
+        "fiscal_quarter": 2,
+        "page": 8
+      }
+    ],
+    "split": "held_out"
+  },
+  {
+    "id": "buybacks_q3",
+    "question": "How much did Apple spend on buying back its own shares this quarter?",
+    "ticker": "AAPL",
+    "fiscal_year": 2026,
+    "fiscal_quarter": 3,
+    "expected_reason": "ok",
+    "expected_facts": [
+      "25.8 billion"
+    ],
+    "expected_sources": [
+      {
+        "fiscal_year": 2026,
+        "fiscal_quarter": 3,
+        "page": 21
+      }
+    ],
+    "split": "held_out"
+  },
+  {
+    "id": "guidance_2027",
+    "question": "What revenue does Apple expect for fiscal 2027?",
+    "ticker": "AAPL",
+    "fiscal_year": null,
+    "fiscal_quarter": null,
+    "expected_reason": "insufficient_context",
+    "expected_facts": [],
+    "expected_sources": [],
+    "split": "held_out"
+  }
+]
