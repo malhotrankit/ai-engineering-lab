@@ -9,6 +9,8 @@ from ai_engineering_lab.ask import (
     ask,
     LLMAnswer,
     LLMCitation,
+    source_label,
+    build_prompt,
 )
 from types import SimpleNamespace
 
@@ -365,3 +367,29 @@ def test_period_is_passed_to_search(monkeypatch):
     )
 
     assert notebook[0] == {"fiscal_quarter": 2, "fiscal_year": 2026}
+
+
+def test_source_label_with_quarter():
+    row = {"filing_type": "10-Q", "fiscal_year": "2026", "fiscal_quarter": 3}
+    result = source_label(row)
+
+    assert result == "(10-Q Q3 FY2026)"
+
+
+def test_source_label_without_quarter():
+    row = {"filing_type": "10-K", "fiscal_year": "2026", "fiscal_quarter": None}
+    result = source_label(row)
+
+    assert result == "(10-K FY2026)"
+
+
+def test_prompt_shows_period_of_each_source():
+    content_1 = "Total net sales were 111,184."
+    content_2 = "Total net sales were 109,417."
+    rows = [
+        make_row(page=9, quarter=2, content=content_1),
+        make_row(page=9, quarter=3, content=content_2),
+    ]
+    final_prompt = build_prompt("What were the net sales?", rows)
+    assert source_label(rows[0]) in final_prompt
+    assert source_label(rows[1]) in final_prompt
