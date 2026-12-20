@@ -53,9 +53,7 @@ def make_broken_llm():
 def test_no_rows_returns_no_documents(monkeypatch):
     # Arrange: replace the two functions that need the network
     monkeypatch.setattr("ai_engineering_lab.ask.embed", lambda client, question: [0.0])
-    monkeypatch.setattr(
-        "ai_engineering_lab.ask.search", lambda conn, vector, ticker, k: []
-    )
+    monkeypatch.setattr("ai_engineering_lab.ask.search", lambda *args, **kwargs: [])
 
     # Act
     result = ask(
@@ -78,9 +76,7 @@ def test_far_distance_returns_off_topic(monkeypatch):
     # Arrange: every row is at or beyond the off-topic cutoff
     rows = [{"distance": MAX_DISTANCE + 0.1}, {"distance": MAX_DISTANCE + 0.2}]
     monkeypatch.setattr("ai_engineering_lab.ask.embed", lambda client, question: [0.0])
-    monkeypatch.setattr(
-        "ai_engineering_lab.ask.search", lambda conn, vector, ticker, k: rows
-    )
+    monkeypatch.setattr("ai_engineering_lab.ask.search", lambda *args, **kwargs: rows)
 
     # Act
     result = ask(
@@ -118,9 +114,7 @@ def test_good_answer_returns_citations(monkeypatch):
     )
     fake_llm = make_fake_llm(llm_answer.model_dump_json())
     monkeypatch.setattr("ai_engineering_lab.ask.embed", lambda client, question: [0.0])
-    monkeypatch.setattr(
-        "ai_engineering_lab.ask.search", lambda conn, vector, ticker, k: rows
-    )
+    monkeypatch.setattr("ai_engineering_lab.ask.search", lambda *args, **kwargs: rows)
 
     # Act
     result = ask(
@@ -167,9 +161,7 @@ def test_bad_citations_are_dropped(monkeypatch):
     )
     fake_llm = make_fake_llm(llm_answer.model_dump_json())
     monkeypatch.setattr("ai_engineering_lab.ask.embed", lambda client, question: [0.0])
-    monkeypatch.setattr(
-        "ai_engineering_lab.ask.search", lambda conn, vector, ticker, k: rows
-    )
+    monkeypatch.setattr("ai_engineering_lab.ask.search", lambda *args, **kwargs: rows)
 
     # Act
     result = ask(
@@ -214,9 +206,7 @@ def test_all_citations_bad_rejects_answer(monkeypatch):
     )
     fake_llm = make_fake_llm(llm_answer.model_dump_json())
     monkeypatch.setattr("ai_engineering_lab.ask.embed", lambda client, question: [0.0])
-    monkeypatch.setattr(
-        "ai_engineering_lab.ask.search", lambda conn, vector, ticker, k: rows
-    )
+    monkeypatch.setattr("ai_engineering_lab.ask.search", lambda *args, **kwargs: rows)
 
     # Act
     result = ask(
@@ -255,9 +245,7 @@ def test_llm_refuses_returns_insufficient_context(monkeypatch):
     )
     fake_llm = make_fake_llm(llm_answer.model_dump_json())
     monkeypatch.setattr("ai_engineering_lab.ask.embed", lambda client, question: [0.0])
-    monkeypatch.setattr(
-        "ai_engineering_lab.ask.search", lambda conn, vector, ticker, k: rows
-    )
+    monkeypatch.setattr("ai_engineering_lab.ask.search", lambda *args, **kwargs: rows)
 
     # Act
     result = ask(
@@ -286,9 +274,7 @@ def test_server_down_returns_llm_unavailable(monkeypatch):
     ]
     fake_llm = make_broken_llm()
     monkeypatch.setattr("ai_engineering_lab.ask.embed", lambda client, question: [0.0])
-    monkeypatch.setattr(
-        "ai_engineering_lab.ask.search", lambda conn, vector, ticker, k: rows
-    )
+    monkeypatch.setattr("ai_engineering_lab.ask.search", lambda *args, **kwargs: rows)
 
     # Act
     result = ask(
@@ -312,9 +298,7 @@ def test_broken_json_returns_llm_unavailable(monkeypatch):
     rows = [make_row(page=9, quarter=3, content="Total net sales were 109,417.")]
     fake_llm = make_fake_llm("Sorry, the net sales were 109,417.")
     monkeypatch.setattr("ai_engineering_lab.ask.embed", lambda client, question: [0.0])
-    monkeypatch.setattr(
-        "ai_engineering_lab.ask.search", lambda conn, vector, ticker, k: rows
-    )
+    monkeypatch.setattr("ai_engineering_lab.ask.search", lambda *args, **kwargs: rows)
 
     # Act
     result = ask(
@@ -338,9 +322,7 @@ def test_empty_reply_returns_llm_unavailable(monkeypatch):
     rows = [make_row(page=9, quarter=3, content="Total net sales were 109,417.")]
     fake_llm = make_fake_llm(None)
     monkeypatch.setattr("ai_engineering_lab.ask.embed", lambda client, question: [0.0])
-    monkeypatch.setattr(
-        "ai_engineering_lab.ask.search", lambda conn, vector, ticker, k: rows
-    )
+    monkeypatch.setattr("ai_engineering_lab.ask.search", lambda *args, **kwargs: rows)
 
     # Act
     result = ask(
@@ -357,3 +339,29 @@ def test_empty_reply_returns_llm_unavailable(monkeypatch):
     assert result.answerable is False
     assert result.answer == FIXED_MESSAGES["llm_unavailable"]
     assert result.citations == []
+
+
+def test_period_is_passed_to_search(monkeypatch):
+
+    notebook = []
+
+    def fake_search(*args, **kwargs) -> list[dict]:
+        notebook.append(kwargs)
+        return []
+
+    monkeypatch.setattr("ai_engineering_lab.ask.embed", lambda client, question: [0.0])
+    monkeypatch.setattr("ai_engineering_lab.ask.search", fake_search)
+
+    # Act
+    ask(
+        embedding_client=None,
+        openai_client=None,
+        db_connection=None,
+        question="What were the net sales?",
+        ticker="AAPL",
+        model="fake-model",
+        fiscal_year=2026,
+        fiscal_quarter=2,
+    )
+
+    assert notebook[0] == {"fiscal_quarter": 2, "fiscal_year": 2026}

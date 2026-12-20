@@ -17,7 +17,12 @@ def embed(client: genai.Client, question: str) -> list[float]:
 
 
 def search(
-    conn: psycopg.Connection, vector: list[float], ticker: str, k=5
+    conn: psycopg.Connection,
+    vector: list[float],
+    ticker: str,
+    k: int = 5,
+    fiscal_year: int | None = None,
+    fiscal_quarter: int | None = None,
 ) -> list[dict]:
     with conn.cursor(row_factory=dict_row) as cur:
         rows_as_dictionary = cur.execute(
@@ -27,16 +32,22 @@ def search(
         d.fiscal_year, 
         d.fiscal_quarter, 
         c.page_number,
-        c.embedding <=> %s::vector        AS distance,
+        c.embedding <=> %(vector)s::vector        AS distance,
         c.content, 
         c.chunk_index
         FROM chunks c
             JOIN documents d ON d.id = c.document_id
-        WHERE d.ticker = %s and d.fiscal_year = 2026 and
-            d.fiscal_quarter = 3
+        WHERE d.ticker = %(ticker)s AND (%(fiscal_year)s::int IS NULL OR d.fiscal_year = %(fiscal_year)s)
+            AND (%(fiscal_quarter)s::int IS NULL OR d.fiscal_quarter = %(fiscal_quarter)s)
             ORDER BY distance
-            LIMIT %s
+            LIMIT %(k)s
           """,
-            (vector, ticker, k),
+            {
+                "vector": vector,
+                "ticker": ticker,
+                "k": k,
+                "fiscal_year": fiscal_year,
+                "fiscal_quarter": fiscal_quarter,
+            },
         ).fetchall()
         return rows_as_dictionary

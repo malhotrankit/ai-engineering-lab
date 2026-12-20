@@ -6,6 +6,8 @@ from pydantic import BaseModel, Field
 class AskRequest(BaseModel):
     question: str = Field(min_length=1, max_length=1000)
     ticker: str = Field(min_length=1, max_length=10)
+    fiscal_year: int | None = Field(default=None, ge=1990, le=2100)
+    fiscal_quarter: int | None = Field(default=None, ge=1, le=4)
 
 
 class Citation(BaseModel):

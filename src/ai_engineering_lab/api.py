@@ -46,6 +46,8 @@ def ask_question(request: Request, body: AskRequest, response: Response) -> AskR
         ask_result = ask(
             question=body.question,
             ticker=body.ticker,
+            fiscal_year=body.fiscal_year,
+            fiscal_quarter=body.fiscal_quarter,
             model=model,
             embedding_client=embedding_client,
             db_connection=conn,

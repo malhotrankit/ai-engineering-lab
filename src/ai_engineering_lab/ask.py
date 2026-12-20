@@ -87,9 +87,18 @@ def ask(
     ticker: str,
     model: str,
     k: int = 5,
+    fiscal_year: int | None = None,
+    fiscal_quarter: int | None = None,
 ) -> AskResult:
     question_embedding = embed(embedding_client, question)
-    rows = search(db_connection, question_embedding, ticker, k)
+    rows = search(
+        db_connection,
+        question_embedding,
+        ticker,
+        k,
+        fiscal_year=fiscal_year,
+        fiscal_quarter=fiscal_quarter,
+    )
     if len(rows) == 0:
         return AskResult(
             answerable=False,
