@@ -123,7 +123,7 @@
   },
   {
     "id": "eps_q2",
-    "question": "What was Apple's profit per share?",
+    "question": "What was Apple's diluted profit per share?",
     "ticker": "AAPL",
     "fiscal_year": 2026,
     "fiscal_quarter": 2,
