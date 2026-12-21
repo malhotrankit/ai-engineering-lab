@@ -11,3 +11,17 @@ def is_hit(rows: list[dict], expected_sources: list[ExpectedSource]) -> bool:
             ):
                 return True
     return False
+
+
+def has_all_facts(rows: list[dict], expected_facts: list[str]) -> bool:
+    facts_found = 0
+    for expected_fact in expected_facts:
+        found = 0
+        for row in rows:
+            if expected_fact in row["content"]:
+                found = 1
+        facts_found += found
+    if facts_found == len(expected_facts):
+        return True
+    else:
+        return False
