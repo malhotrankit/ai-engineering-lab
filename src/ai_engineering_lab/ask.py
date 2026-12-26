@@ -98,6 +98,7 @@ def ask(
     k: int = 5,
     fiscal_year: int | None = None,
     fiscal_quarter: int | None = None,
+    trace: dict | None = None,
 ) -> AskResult:
     question_embedding = embed(embedding_client, question)
     rows = search(
@@ -108,6 +109,9 @@ def ask(
         fiscal_year=fiscal_year,
         fiscal_quarter=fiscal_quarter,
     )
+    if trace is not None:
+        trace["rows"] = rows
+        trace["llm_answer"] = None
     if len(rows) == 0:
         return AskResult(
             answerable=False,
@@ -134,6 +138,8 @@ def ask(
             answer=FIXED_MESSAGES["llm_unavailable"],
             reason="llm_unavailable",
         )
+    if trace is not None:
+        trace["llm_answer"] = llm_answer.model_dump()
     if not llm_answer.answerable:
         return AskResult(
             answerable=False,

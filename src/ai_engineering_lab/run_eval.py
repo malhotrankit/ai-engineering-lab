@@ -17,13 +17,13 @@ import subprocess
 
 from ai_engineering_lab.eval_metrics import has_all_facts, is_hit, is_answer_correct
 from ai_engineering_lab.golden_set import load_golden_set
-from ai_engineering_lab.retrieval import embed, search, EMBED_MODEL
+from ai_engineering_lab.retrieval import EMBED_MODEL
 from ai_engineering_lab.ask import MAX_DISTANCE, ask
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 GOLDEN_SET_PATH = REPO_ROOT / "evals" / "golden_set.json"
 K = 5
-RUN_PATH = REPO_ROOT / "evals" / "runs" / "search_run.json"
+RUN_PATH = REPO_ROOT / "evals" / "runs" / "eval_run.json"
 
 
 def current_commit() -> str:
@@ -52,43 +52,16 @@ def main() -> None:
         "embed_model": EMBED_MODEL,
         "max_distance": MAX_DISTANCE,
         "git_commit": current_commit(),
+        "llm_model": os.environ["OPENROUTER_MODEL"],
     }
     with psycopg.connect(os.environ["DATABASE_URL"]) as db_connection:
         hits = 0
         facts_covered = 0
-        results = []
-        for question in golden_questions:
-            if question.split == "practice" and len(question.expected_sources) > 0:
-                vector = embed(embedding_client, question.question)
-                rows = search(
-                    conn=db_connection,
-                    vector=vector,
-                    ticker=question.ticker,
-                    fiscal_year=question.fiscal_year,
-                    fiscal_quarter=question.fiscal_quarter,
-                    k=K,
-                )
-                if is_hit(rows, question.expected_sources):
-                    hits += 1
-                    print(f"Question_id = {question.id} : is_hit is True")
-                else:
-                    print(f"Question_id = {question.id} : is_hit is False")
-                if has_all_facts(rows, question.expected_facts):
-                    facts_covered += 1
-                    print(f"Question_id = {question.id} : has_all_facts is True")
-                else:
-                    print(f"Question_id = {question.id} : has_all_facts is False")
-                results.append(
-                    {
-                        "id": question.id,
-                        "is_hit": is_hit(rows, question.expected_sources),
-                        "has_all_facts": has_all_facts(rows, question.expected_facts),
-                        "rows": rows,
-                    }
-                )
         correct_answers = 0
+        answers = []
         for question in golden_questions:
             if question.split == "practice":
+                trace = {}
                 ask_result = ask(
                     embedding_client,
                     openai_client,
@@ -99,7 +72,18 @@ def main() -> None:
                     K,
                     question.fiscal_year,
                     question.fiscal_quarter,
+                    trace=trace,
                 )
+                rows = trace["rows"]
+                hit = None
+                facts = None
+                if len(question.expected_sources) > 0:
+                    hit = is_hit(rows, question.expected_sources)
+                    facts = has_all_facts(rows, question.expected_facts)
+                    if hit:
+                        hits += 1
+                    if facts:
+                        facts_covered += 1
                 answer_correct = is_answer_correct(ask_result, question)
                 if answer_correct:
                     correct_answers += 1
@@ -109,12 +93,24 @@ def main() -> None:
                     f"answer: {ask_result.answer}\n "
                     f"is_answer_correct: {answer_correct}"
                 )
+                answers.append(
+                    {
+                        "id": question.id,
+                        "is_answer_correct": answer_correct,
+                        "reason": ask_result.reason,
+                        "answer": ask_result.answer,
+                        "llm_answer": trace.get("llm_answer"),
+                        "is_hit": hit,
+                        "has_all_facts": facts,
+                        "rows": rows,
+                    }
+                )
         print(f"count: {correct_answers}")
         print(f"is_hit: {hits}, has_all_facts: {facts_covered}")
         RUN_PATH.parent.mkdir(exist_ok=True)
         RUN_PATH.write_text(
             json.dumps(
-                {"setup": setup, "results": results}, indent=2, ensure_ascii=False
+                {"setup": setup, "results": answers}, indent=2, ensure_ascii=False
             )
         )
 
