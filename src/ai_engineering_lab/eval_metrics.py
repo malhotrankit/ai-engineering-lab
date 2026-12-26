@@ -39,3 +39,22 @@ def is_answer_correct(result: AskResult, question: GoldenQuestion) -> bool:
         return True
     else:
         return False
+
+
+def failure_cause(answer_correct: bool, facts: bool | None) -> str | None:
+    if answer_correct:
+        return None
+    elif answer_correct is False and facts is True:
+        return "LLM"
+    elif answer_correct is False and facts is False:
+        return "search"
+    return "search"
+
+
+def count_real_quotes(citations: list[dict], rows: list[dict]) -> int:
+    correct_citations = 0
+    for citation in citations:
+        if citation["source"] <= len(rows):
+            if citation["quote"] in rows[citation["source"] - 1]["content"]:
+                correct_citations += 1
+    return correct_citations

@@ -2,7 +2,13 @@
 
 from ai_engineering_lab.ask_models import AskResult
 from ai_engineering_lab.golden_set import ExpectedSource, GoldenQuestion
-from ai_engineering_lab.eval_metrics import is_hit, has_all_facts, is_answer_correct
+from ai_engineering_lab.eval_metrics import (
+    count_real_quotes,
+    failure_cause,
+    has_all_facts,
+    is_answer_correct,
+    is_hit,
+)
 
 
 def make_result_row(page, quarter, year=2026):
@@ -135,3 +141,60 @@ def test_refusing_the_weather_is_correct():
 
 def test_answering_the_weather_is_not_correct():
     assert is_answer_correct(WEATHER_ANSWERED, WEATHER_QUESTION) is False
+
+
+# --- Who is to blame for a wrong answer: search or the LLM? ---
+
+
+def test_correct_answer_has_no_failure_cause():
+    # The answer is correct, although the number was not in the rows
+    assert failure_cause(True, False) is None
+
+
+def test_number_not_in_rows_blames_search():
+    # The answer is wrong, and the number was not in the rows
+    assert failure_cause(False, False) == "search"
+
+
+def test_number_in_rows_blames_the_llm():
+    # The answer is wrong, although the number was in the rows
+    assert failure_cause(False, True) == "LLM"
+
+
+def test_answering_the_weather_blames_search():
+    # The answer is wrong, and there were no numbers to look for (facts is None)
+    assert failure_cause(False, None) == "search"
+
+
+# --- How many of the LLM's quotes are real? ---
+
+QUOTE_ROWS = [
+    {"content": "iPhone net sales were 54,252."},  # source 1
+    {"content": "Mac net sales were 8,000."},  # source 2
+    {"content": "Greater China net sales were 18,816."},  # source 3
+]
+
+QUOTE_FROM_LAST_ROW = [{"source": 3, "quote": "Greater China net sales"}]
+SAME_TEXT_IN_EVERY_ROW = [{"source": 1, "quote": "net sales were"}]
+REAL_TEXT_WRONG_SOURCE = [{"source": 1, "quote": "Mac net sales"}]
+SOURCE_DOES_NOT_EXIST = [{"source": 9, "quote": "Mac net sales"}]
+
+
+def test_quote_from_last_row_is_real():
+    # Sources start at 1, so source 3 of 3 is the last row
+    assert count_real_quotes(QUOTE_FROM_LAST_ROW, QUOTE_ROWS) == 1
+
+
+def test_text_in_every_row_counts_once():
+    # One quote, although its text is in all three rows
+    assert count_real_quotes(SAME_TEXT_IN_EVERY_ROW, QUOTE_ROWS) == 1
+
+
+def test_real_text_with_wrong_source_is_not_real():
+    # The text is in row 2, but the LLM says source 1
+    assert count_real_quotes(REAL_TEXT_WRONG_SOURCE, QUOTE_ROWS) == 0
+
+
+def test_source_that_does_not_exist_is_not_real():
+    # There are only 3 rows, and nothing should crash
+    assert count_real_quotes(SOURCE_DOES_NOT_EXIST, QUOTE_ROWS) == 0

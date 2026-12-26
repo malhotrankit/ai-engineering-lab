@@ -15,7 +15,13 @@ import json
 import subprocess
 
 
-from ai_engineering_lab.eval_metrics import has_all_facts, is_hit, is_answer_correct
+from ai_engineering_lab.eval_metrics import (
+    count_real_quotes,
+    has_all_facts,
+    is_hit,
+    is_answer_correct,
+    failure_cause,
+)
 from ai_engineering_lab.golden_set import load_golden_set
 from ai_engineering_lab.retrieval import EMBED_MODEL
 from ai_engineering_lab.ask import MAX_DISTANCE, ask
@@ -58,6 +64,8 @@ def main() -> None:
         hits = 0
         facts_covered = 0
         correct_answers = 0
+        total_real_quotes = 0
+        total_quotes_sent = 0
         answers = []
         for question in golden_questions:
             if question.split == "practice":
@@ -77,6 +85,14 @@ def main() -> None:
                 rows = trace["rows"]
                 hit = None
                 facts = None
+                real_quotes = None
+                quotes_sent = None
+                if trace["llm_answer"] is not None:
+                    citations = trace["llm_answer"]["citations"]
+                    real_quotes = count_real_quotes(citations, rows)
+                    quotes_sent = len(citations)
+                    total_real_quotes += real_quotes
+                    total_quotes_sent += quotes_sent
                 if len(question.expected_sources) > 0:
                     hit = is_hit(rows, question.expected_sources)
                     facts = has_all_facts(rows, question.expected_facts)
@@ -85,6 +101,7 @@ def main() -> None:
                     if facts:
                         facts_covered += 1
                 answer_correct = is_answer_correct(ask_result, question)
+                cause = failure_cause(answer_correct, facts)
                 if answer_correct:
                     correct_answers += 1
                 print(
@@ -103,10 +120,14 @@ def main() -> None:
                         "is_hit": hit,
                         "has_all_facts": facts,
                         "rows": rows,
+                        "failure_cause": cause,
+                        "real_quotes": real_quotes,
+                        "quotes_sent": quotes_sent,
                     }
                 )
         print(f"count: {correct_answers}")
         print(f"is_hit: {hits}, has_all_facts: {facts_covered}")
+        print(f"real quotes: {total_real_quotes} of {total_quotes_sent}")
         RUN_PATH.parent.mkdir(exist_ok=True)
         RUN_PATH.write_text(
             json.dumps(
