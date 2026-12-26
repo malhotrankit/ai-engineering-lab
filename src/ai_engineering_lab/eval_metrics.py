@@ -1,4 +1,5 @@
-from ai_engineering_lab.golden_set import ExpectedSource
+from ai_engineering_lab.ask_models import AskResult
+from ai_engineering_lab.golden_set import ExpectedSource, GoldenQuestion
 
 
 def is_hit(rows: list[dict], expected_sources: list[ExpectedSource]) -> bool:
@@ -22,6 +23,19 @@ def has_all_facts(rows: list[dict], expected_facts: list[str]) -> bool:
                 found = 1
         facts_found += found
     if facts_found == len(expected_facts):
+        return True
+    else:
+        return False
+
+
+def is_answer_correct(result: AskResult, question: GoldenQuestion) -> bool:
+    if question.expected_reason != result.reason:
+        return False
+    facts_present = 0
+    for fact in question.expected_facts:
+        if fact in result.answer:
+            facts_present += 1
+    if facts_present == len(question.expected_facts):
         return True
     else:
         return False

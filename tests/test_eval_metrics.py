@@ -1,7 +1,8 @@
 """Unit tests for the eval metrics. No database, no Gemini, no DeepSeek."""
 
-from ai_engineering_lab.golden_set import ExpectedSource
-from ai_engineering_lab.eval_metrics import is_hit, has_all_facts
+from ai_engineering_lab.ask_models import AskResult
+from ai_engineering_lab.golden_set import ExpectedSource, GoldenQuestion
+from ai_engineering_lab.eval_metrics import is_hit, has_all_facts, is_answer_correct
 
 
 def make_result_row(page, quarter, year=2026):
@@ -81,3 +82,56 @@ def test_right_page_with_wrong_text_has_no_facts():
 
 def test_same_fact_twice_counts_once():
     assert has_all_facts(SAME_FACT_TWICE, IPHONE_FACTS) is False
+
+
+# --- Is the final answer of ask() correct? ---
+
+
+def make_question(expected_reason, expected_facts):
+    """A golden question with only the two expected values we need here."""
+    return GoldenQuestion(
+        id="test_question",
+        question="Any question",
+        ticker="AAPL",
+        fiscal_year=2026,
+        fiscal_quarter=3,
+        expected_reason=expected_reason,
+        expected_facts=expected_facts,
+        expected_sources=[],
+        split="practice",
+    )
+
+
+def make_ask_result(reason, answer):
+    """What ask() returns; answerable is True only for the reason "ok"."""
+    return AskResult(answer=answer, answerable=reason == "ok", reason=reason)
+
+
+ASSETS_QUESTION = make_question("ok", ["383,266"])
+WEATHER_QUESTION = make_question("off_topic", [])
+
+RIGHT_NUMBER = make_ask_result("ok", "Total assets were $383,266 million.")
+WRONG_NUMBER = make_ask_result("ok", "Total assets were $359,241 million.")
+NOT_IN_FILINGS = make_ask_result("insufficient_context", "We couldn't find it.")
+REFUSED_AS_OFF_TOPIC = make_ask_result("off_topic", "Please ask about the filings.")
+WEATHER_ANSWERED = make_ask_result("ok", "It will rain in Berlin.")
+
+
+def test_right_number_is_correct():
+    assert is_answer_correct(RIGHT_NUMBER, ASSETS_QUESTION) is True
+
+
+def test_wrong_number_is_not_correct():
+    assert is_answer_correct(WRONG_NUMBER, ASSETS_QUESTION) is False
+
+
+def test_refusing_a_good_question_is_not_correct():
+    assert is_answer_correct(NOT_IN_FILINGS, ASSETS_QUESTION) is False
+
+
+def test_refusing_the_weather_is_correct():
+    assert is_answer_correct(REFUSED_AS_OFF_TOPIC, WEATHER_QUESTION) is True
+
+
+def test_answering_the_weather_is_not_correct():
+    assert is_answer_correct(WEATHER_ANSWERED, WEATHER_QUESTION) is False
