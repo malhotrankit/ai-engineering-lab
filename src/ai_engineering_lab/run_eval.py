@@ -7,16 +7,18 @@ Run from the repo root:
 import os
 from pathlib import Path
 
+import openai
 import psycopg
 from dotenv import load_dotenv
 from google import genai
 import json
 import subprocess
 
-from ai_engineering_lab.ask import MAX_DISTANCE
-from ai_engineering_lab.eval_metrics import has_all_facts, is_hit
+
+from ai_engineering_lab.eval_metrics import has_all_facts, is_hit, is_answer_correct
 from ai_engineering_lab.golden_set import load_golden_set
 from ai_engineering_lab.retrieval import embed, search, EMBED_MODEL
+from ai_engineering_lab.ask import MAX_DISTANCE, ask
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 GOLDEN_SET_PATH = REPO_ROOT / "evals" / "golden_set.json"
@@ -39,6 +41,12 @@ def main() -> None:
     load_dotenv(REPO_ROOT / ".env")
     embedding_client = genai.Client()
     golden_questions = load_golden_set(GOLDEN_SET_PATH)
+    openai_client = openai.OpenAI(
+        api_key=os.environ["OPENROUTER_API_KEY"],
+        base_url=os.environ["OPENROUTER_BASE_URL"],
+        max_retries=3,
+        timeout=30,
+    )
     setup = {
         "k": K,
         "embed_model": EMBED_MODEL,
@@ -78,6 +86,30 @@ def main() -> None:
                         "rows": rows,
                     }
                 )
+        correct_answers = 0
+        for question in golden_questions:
+            if question.split == "practice":
+                ask_result = ask(
+                    embedding_client,
+                    openai_client,
+                    db_connection,
+                    question.question,
+                    question.ticker,
+                    os.environ["OPENROUTER_MODEL"],
+                    K,
+                    question.fiscal_year,
+                    question.fiscal_quarter,
+                )
+                answer_correct = is_answer_correct(ask_result, question)
+                if answer_correct:
+                    correct_answers += 1
+                print(
+                    f"Question_id : {question.id}\n "
+                    f"reason: {ask_result.reason}\n "
+                    f"answer: {ask_result.answer}\n "
+                    f"is_answer_correct: {answer_correct}"
+                )
+        print(f"count: {correct_answers}")
         print(f"is_hit: {hits}, has_all_facts: {facts_covered}")
         RUN_PATH.parent.mkdir(exist_ok=True)
         RUN_PATH.write_text(
