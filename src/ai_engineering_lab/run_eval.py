@@ -1,7 +1,7 @@
 """Run the eval on the practice questions (real database, Gemini).
 
-Run from the repo root:
-    PYTHONPATH=src python -m ai_engineering_lab.run_eval
+Run from the repo root, with a name for the run:
+    PYTHONPATH=src python -m ai_engineering_lab.run_eval baseline_1
 """
 
 import os
@@ -13,7 +13,7 @@ from dotenv import load_dotenv
 from google import genai
 import json
 import subprocess
-
+import sys
 
 from ai_engineering_lab.eval_metrics import (
     count_real_quotes,
@@ -29,7 +29,7 @@ from ai_engineering_lab.ask import MAX_DISTANCE, ask
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 GOLDEN_SET_PATH = REPO_ROOT / "evals" / "golden_set.json"
 K = 5
-RUN_PATH = REPO_ROOT / "evals" / "runs" / "eval_run.json"
+RUN_PATH = REPO_ROOT / "evals" / "runs"
 
 
 def current_commit() -> str:
@@ -44,6 +44,8 @@ def current_commit() -> str:
 
 
 def main() -> None:
+    run_name = f"{sys.argv[1]}_eval_run.json"
+    run_path = RUN_PATH / run_name
     load_dotenv(REPO_ROOT / ".env")
     embedding_client = genai.Client()
     golden_questions = load_golden_set(GOLDEN_SET_PATH)
@@ -125,11 +127,24 @@ def main() -> None:
                         "quotes_sent": quotes_sent,
                     }
                 )
+        print(
+            f"{'id':<26} {'hit':<6} {'facts':<6} {'correct':<8} "
+            f"{'quotes':<7} {'cause':<6}"
+        )
+        for answer in answers:
+            print(
+                f"{answer['id']:<26} "
+                f"{str(answer['is_hit']):<6} "
+                f"{str(answer['has_all_facts']):<6} "
+                f"{str(answer['is_answer_correct']):<8} "
+                f"{str(answer['real_quotes']):<7} "
+                f"{str(answer['failure_cause']):<6}"
+            )
         print(f"count: {correct_answers}")
         print(f"is_hit: {hits}, has_all_facts: {facts_covered}")
         print(f"real quotes: {total_real_quotes} of {total_quotes_sent}")
         RUN_PATH.parent.mkdir(exist_ok=True)
-        RUN_PATH.write_text(
+        run_path.write_text(
             json.dumps(
                 {"setup": setup, "results": answers}, indent=2, ensure_ascii=False
             )
